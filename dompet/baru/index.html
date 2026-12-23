@@ -136,6 +136,16 @@ input.nom{font-size:28px;font-weight:700;padding:10px 12px}
 .kal-ik svg{width:13px;height:13px}
 .kal-ik.lunas{background:var(--hijau)}
 .kal-ket{display:flex;gap:14px;justify-content:center;font-size:11px;color:var(--abu);margin-top:8px}
+.strip{cursor:pointer;padding:12px 12px 10px}
+.strip h3{margin-bottom:8px}
+.strip-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.strip-sel{border-radius:10px;background:#FFFBF5;padding:5px 0 6px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;color:var(--abu)}
+.strip-sel b{font-size:14px;font-weight:600;color:var(--arang)}
+.strip-sel i{font-style:normal;font-weight:600;font-size:9.5px;color:var(--arang);min-height:12px}
+.strip-sel.aman{background:#E3F3E9}.strip-sel.bocor{background:#FBE1DC}.strip-sel.bocor i{color:var(--merah)}
+.strip-sel.luar{opacity:.4}
+.strip-sel.kini{box-shadow:inset 0 0 0 2px var(--oranye)}
+.kotak.aman{background:#E3F3E9}
 .kal-ket .kotak{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .kotak.bocor{background:#FBE1DC}.kotak.ik{background:var(--oranye)}.kotak.lunas{background:var(--hijau)}
 </style>
@@ -554,6 +564,7 @@ function layarBeranda(){
   html += '<div class="dua-kolom">'
     + '<button class="aksi keluar" onclick="formCatat()"><span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span>Uang keluar<small>belanja, bayar</small></span></button>'
     + '<button class="aksi masuk" onclick="formCatat({Jenis:\'Masuk\'})"><span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span>Uang masuk<small>gaji, hasil usaha</small></span></button></div>';
+  html += stripTujuhHari();
   var tg = r.tagihan.filter(function(t){ return t.status === 'Lewat' || t.status === 'Segera' || (t.status === 'Belum' && t.hariLagi <= 7); })
     .sort(function(a,b){ return a.hariLagi - b.hariLagi; });
   if (tg.length) html += '<div class="kartu jt"><h3>Tagihan jatuh tempo<a href="#" onclick="ke(\'tagihan\');return false">Semua</a></h3>'
@@ -660,6 +671,22 @@ function ikonTagihan(nama){
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>';
 }
 function singkat(n){ n = Math.abs(n); if (n >= 1000000) return (Math.round(n/100000)/10).toString().replace('.',',') + 'jt'; return Math.round(n/1000) + 'rb'; }
+function stripTujuhHari(){
+  var p = R().periode, r = Hitung.ringkas(S.data, hariIni());
+  var harianIds = {}; r.amplop.forEach(function(a){ if (a.Harian) harianIds[a.ID] = 1; });
+  var isiHarian = r.amplop.filter(function(a){ return a.Harian; }).reduce(function(s,a){ return s + a.isi; }, 0);
+  var batas = p.lama ? isiHarian / p.lama : 0;
+  var pakai = {};
+  S.data.transaksi.forEach(function(t){ if (t.Jenis !== 'Masuk' && harianIds[t.Amplop_ID]) pakai[t.Tanggal] = (pakai[t.Tanggal] || 0) + (+t.Nominal || 0); });
+  var hi = Hitung.dariStr(hariIni()), sel = '';
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(hi.getFullYear(), hi.getMonth(), hi.getDate() - i), k = Hitung.keStr(d), n = pakai[k] || 0;
+    var luar = k < p.mulai, cls = 'strip-sel' + (luar ? ' luar' : batas > 0 ? (n > batas ? ' bocor' : ' aman') : '') + (i === 0 ? ' kini' : '');
+    sel += '<div class="'+cls+'">'+['Min','Sen','Sel','Rab','Kam','Jum','Sab'][d.getDay()]+'<b>'+d.getDate()+'</b><i>'+(n ? '-'+singkat(n) : '')+'</i></div>';
+  }
+  return '<div class="kartu strip" onclick="ke(\'catatan\')"><h3>7 hari terakhir<a href="#" onclick="ke(\'catatan\');return false">Kalender</a></h3><div class="strip-grid">'+sel+'</div>'
+    + '<div class="kal-ket"><span><i class="kotak aman"></i>Aman</span><span><i class="kotak bocor"></i>Lewat jatah</span></div></div>';
+}
 function kalenderPeriode(p){
   var r = Hitung.ringkas(S.data, hariIni());
   var harianIds = {}; r.amplop.forEach(function(a){ if (a.Harian) harianIds[a.ID] = 1; });
