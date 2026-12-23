@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
 <base target="_top">
 <meta charset="utf-8">
@@ -9,16 +9,15 @@
 <meta name="description" content="Hitung modal per produk, tentukan harga jual yang untung, dan tahu kapan balik modal.">
 <meta property="og:title" content="HPP UMKM by gagesugih">
 <meta property="og:description" content="Hitung modal per produk, tentukan harga jual yang untung, dan tahu kapan balik modal.">
-<meta property="og:image" content="https://gagesugih.github.io/hpp/ikon-512.png">
+<meta property="og:image" content="https://gagesugih.github.io/hpp/sampul.jpg">
 <meta property="og:type" content="website">
-<link rel="manifest" href="/hpp/manifest.webmanifest?v=1">
+<link rel="manifest" href="/hpp/manifest.webmanifest">
 <link rel="icon" href="/hpp/favicon-64.png">
 <link rel="apple-touch-icon" href="/hpp/ikon-apple-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HPP UMKM">
 <script>if('serviceWorker' in navigator && /github\.io$/.test(location.hostname)){addEventListener('load',function(){navigator.serviceWorker.register('/hpp/sw.js',{scope:'/hpp/'}).catch(function(){});});}</script>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
@@ -227,8 +226,16 @@ function render(){
 
 function vMasuk(){return '<div class="wrap masuk"><img class="logo" src="'+GAMBAR.logo+'" alt="gagesugih"><div class="tag" style="margin-top:4px"><b>Atur duit,</b> <i>hidup lebih ayem</i></div>'+
  '<img class="jg" src="'+GAMBAR.normal+'" alt="Jago Ayem"><h1>HPP UMKM</h1><p class="sub">Hitung modal per produk, tentukan harga jual yang untung, dan tahu kapan balik modal.</p>'+
- '<div class="card" style="text-align:left"><label for="kode">Kode akses</label><input id="kode" placeholder="XXXX-XXXX" autocomplete="off" maxlength="12" onkeydown="if(event.key===\'Enter\')masuk()">'+
- '<button class="btn" onclick="masuk()">Masuk</button><div class="hint">Kode akses dikirim gagesugih setelah pembelian. Simpan kodenya, karena kode ini kunci datamu.</div></div></div>'}
+ '<div class="card" style="text-align:left"><label for="kode">Kode akses</label><input id="kode" placeholder="XXXX-XXXX" autocomplete="off" maxlength="12" value="'+esc(localStorage.getItem('hppgs_kode')||'')+'" onkeydown="if(event.key===\'Enter\')masuk()">'+
+ '<button class="btn" onclick="masuk()">Masuk</button><button class="btn gh" onclick="formLupa()" style="color:var(--or2);font-weight:600">Lupa kode akses?</button><div class="info" style="margin-bottom:0"><b>Kode dikirim ke emailmu</b> paling lama 10 menit setelah membeli di Lynk.id. Cek juga folder spam. Simpan kodenya, karena kode ini kunci datamu.</div><p class="mut" style="margin:10px 0 0">Belum punya kode? <a href="https://lynk.id/gagesugih/xwxz742p4mqk" target="_blank" rel="noopener" style="color:var(--or2);font-weight:600">Beli HPP UMKM</a></p></div></div>'}
+function formLupa(){document.getElementById('layer').innerHTML='<div class="sheet" onclick="if(event.target===this)selesai()"><div class="bx"><h2>Lupa kode akses</h2><p class="mut" style="margin:0">Ketik email yang kamu pakai saat membeli. Kalau terdaftar, kode aksesnya dikirim ke email itu.</p>'+
+ '<label for="l_email">Email</label><input id="l_email" type="email" autocomplete="email" placeholder="nama@email.com" onkeydown="if(event.key===\'Enter\')kirimLupa()"><div id="l_pesan"></div><button class="btn" id="l_btn" onclick="kirimLupa()">Kirim kode ke email</button><button class="btn gh" onclick="selesai()">Tutup</button></div></div>';
+ document.getElementById('l_email').focus()}
+function kirimLupa(){var em=v('l_email').trim(),b=document.getElementById('l_btn'),ps=document.getElementById('l_pesan');if(b.disabled)return;
+ if(!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(em)){ps.innerHTML='<div class="warn">Format email belum benar.</div>';return}
+ b.disabled=true;b.textContent='Mengirim...';ps.innerHTML='';
+ panggil('lupaKode',em).then(function(r){var ok=r.status==='terkirim';ps.innerHTML='<div class="'+(ok?'info':'warn')+'">'+esc(r.pesan)+'</div>'+(r.link?'<a class="btn ln" style="text-align:center;text-decoration:none" href="'+esc(r.link)+'" target="_blank" rel="noopener">Beli HPP UMKM</a>':'');
+  b.disabled=ok;b.textContent=ok?'Terkirim':'Kirim kode ke email'}).catch(function(e){ps.innerHTML='<div class="warn">'+esc(String(e&&e.message||e).replace(/^Error:\s*/,'')||'Gagal mengirim. Coba lagi.')+'</div>';b.disabled=false;b.textContent='Kirim kode ke email'})}
 function masuk(kode){kode=kode||v('kode');if(!kode){toast('Isi kode akses dulu ya.');return}
  muat('Membuka data usahamu...');panggil('masuk',kode).then(function(r){S.kode=r.kode;S.nama=r.nama;S.data=r.data;
   localStorage.setItem('hppgs_kode',r.kode);S.uid=localStorage.getItem('hppgs_usaha_'+r.kode);selesai();ke('beranda')}).catch(salah)}
