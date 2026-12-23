@@ -1,0 +1,19 @@
+{
+  "id": "/dompet/",
+  "name": "Dompet Ayem by gagesugih",
+  "short_name": "Dompet Ayem",
+  "description": "Catat uang keluarga dari HP, tahu jatah aman belanja hari ini, dompet nggak jebol.",
+  "lang": "id",
+  "start_url": "/dompet/?dari=aplikasi",
+  "scope": "/dompet/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF3E3",
+  "theme_color": "#FFF3E3",
+  "icons": [
+    { "src": "/dompet/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/dompet/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/dompet/ikon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/dompet/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
