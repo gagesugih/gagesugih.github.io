@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#FFF3E3">
 <title>Dompet Ayem by gagesugih</title>
 <meta name="description" content="Catat uang keluarga dari HP, tahu jatah aman belanja hari ini, dompet nggak jebol.">
@@ -11,25 +11,25 @@
 <meta property="og:image" content="https://gagesugih.github.io/dompet/sampul.jpg">
 <meta property="og:url" content="https://gagesugih.github.io/dompet/">
 <meta property="og:type" content="website">
-<link rel="canonical" href="https://gagesugih.github.io/dompet/">
 <link rel="icon" href="ikon.png">
 <link rel="apple-touch-icon" href="ikon.png">
+<meta http-equiv="refresh" content="1; url=https://script.google.com/macros/s/AKfycbyri51YHaEfunAERw5FvM-SKIq3bMO9aiUAHoS_aW3_pwRGBJuC4N0px8XB-ts6PPcz/exec">
 <style>
-  html,body{margin:0;height:100%;background:#FFF3E3;font-family:Poppins,system-ui,sans-serif}
-  iframe{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;display:block}
-  .cadangan{position:fixed;left:0;right:0;bottom:0;text-align:center;font-size:12px;padding:6px;color:#7A7068;display:none}
-  .cadangan a{color:#D9731A;font-weight:600}
+  html,body{margin:0;height:100%;background:#FFF3E3;font-family:Poppins,system-ui,sans-serif;color:#2B2B2B}
+  .isi{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+  img{width:88px;height:88px;border-radius:50%}
+  h1{font-size:22px;margin:14px 0 4px}
+  p{color:#7A7068;font-size:14px;margin:0 0 20px}
+  a.tombol{display:inline-block;background:#F28C28;color:#fff;font-weight:600;text-decoration:none;border-radius:14px;padding:14px 28px;font-size:16px}
 </style>
 </head>
 <body>
-<iframe id="app" src="https://script.google.com/macros/s/AKfycbyri51YHaEfunAERw5FvM-SKIq3bMO9aiUAHoS_aW3_pwRGBJuC4N0px8XB-ts6PPcz/exec"
-  title="Dompet Ayem" allow="clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
-<div class="cadangan" id="cadangan">Halaman belum muncul? <a href="https://script.google.com/macros/s/AKfycbyri51YHaEfunAERw5FvM-SKIq3bMO9aiUAHoS_aW3_pwRGBJuC4N0px8XB-ts6PPcz/exec">Buka Dompet Ayem langsung</a></div>
-<noscript><p style="padding:20px;text-align:center"><a href="https://script.google.com/macros/s/AKfycbyri51YHaEfunAERw5FvM-SKIq3bMO9aiUAHoS_aW3_pwRGBJuC4N0px8XB-ts6PPcz/exec">Buka Dompet Ayem</a></p></noscript>
-<script>
-  // Kalau aplikasi lambat atau gagal tampil di bingkai, munculkan tautan cadangan setelah 12 detik.
-  var t = setTimeout(function(){ document.getElementById('cadangan').style.display='block'; }, 12000);
-  document.getElementById('app').addEventListener('load', function(){ clearTimeout(t); });
-</script>
+<div class="isi">
+  <img src="ikon.png" alt="gagesugih">
+  <h1>Dompet Ayem</h1>
+  <p>Sedang membuka aplikasi...</p>
+  <a class="tombol" href="https://script.google.com/macros/s/AKfycbyri51YHaEfunAERw5FvM-SKIq3bMO9aiUAHoS_aW3_pwRGBJuC4N0px8XB-ts6PPcz/exec">Buka Dompet Ayem</a>
+</div>
+<script>location.replace('https://script.google.com/macros/s/AKfycbyri51YHaEfunAERw5FvM-SKIq3bMO9aiUAHoS_aW3_pwRGBJuC4N0px8XB-ts6PPcz/exec');</script>
 </body>
 </html>
