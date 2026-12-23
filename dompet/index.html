@@ -146,6 +146,16 @@ input.nom{font-size:28px;font-weight:700;padding:10px 12px}
 .strip-sel.luar{opacity:.4}
 .strip-sel.kini{box-shadow:inset 0 0 0 2px var(--oranye)}
 .kotak.aman{background:#E3F3E9}
+.sb{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--krem2)}
+.sb:first-of-type{border-top:0}
+.sb .ik{width:38px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;flex:none;overflow:hidden;white-space:nowrap}
+.sb .t{flex:1;min-width:0}.sb .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb .n{font-weight:600}
+.sb-total{border-top:1px solid var(--krem2);margin-top:4px;padding-top:10px;display:flex;justify-content:space-between;font-weight:600}
+.cocok{display:flex;align-items:center;gap:8px;padding:10px 0 2px;border-top:1px solid var(--krem2)}
+.cocok:first-child{border-top:0}
+.cocok .t{flex:1;min-width:0}.cocok .t b{display:block;font-weight:500}
+.cocok input{width:130px;flex:none;text-align:right}
+.selisih{text-align:right;font-size:12px;font-weight:600;min-height:18px;padding-bottom:6px}
 .kal-ket .kotak{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .kotak.bocor{background:#FBE1DC}.kotak.ik{background:var(--oranye)}.kotak.lunas{background:var(--hijau)}
 </style>
@@ -391,11 +401,11 @@ function R(){ return Hitung.ringkas(S.data, hariIni()); }
 function fokus(id){ setTimeout(function(){ var e = $(id); if (e) e.focus(); }, 80); }
 
 /* ---------- Simpan: tampil dulu di HP, lalu dikirim ke server ---------- */
-var TABEL = {TRANSAKSI:'transaksi', AMPLOP:'amplop', TAGIHAN:'tagihan', KARANTINA:'karantina', IMPIAN:'impian', REFLEKSI:'refleksi'};
+var TABEL = {TRANSAKSI:'transaksi', AMPLOP:'amplop', TAGIHAN:'tagihan', KARANTINA:'karantina', IMPIAN:'impian', REFLEKSI:'refleksi', SUMBER:'sumber', PINDAH:'pindah'};
 function terapLokal(ops){
   ops.forEach(function(o){
     if (o.op === 'atur'){ S.data.pengaturan[o.kunci] = String(o.nilai); return; }
-    var arr = S.data[TABEL[o.tabel]];
+    var arr = S.data[TABEL[o.tabel]] = S.data[TABEL[o.tabel]] || [];
     var id = o.op === 'hapus' ? o.id : o.baris.ID;
     var i = arr.findIndex(function(r){ return r.ID === id; });
     if (o.op === 'hapus'){ if (i >= 0) arr.splice(i,1); }
@@ -565,6 +575,7 @@ function layarBeranda(){
     + '<button class="aksi keluar" onclick="formCatat()"><span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span>Uang keluar<small>belanja, bayar</small></span></button>'
     + '<button class="aksi masuk" onclick="formCatat({Jenis:\'Masuk\'})"><span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span>Uang masuk<small>gaji, hasil usaha</small></span></button></div>';
   html += stripTujuhHari();
+  html += kartuSumber();
   var tg = r.tagihan.filter(function(t){ return t.status === 'Lewat' || t.status === 'Segera' || (t.status === 'Belum' && t.hariLagi <= 7); })
     .sort(function(a,b){ return a.hariLagi - b.hariLagi; });
   if (tg.length) html += '<div class="kartu jt"><h3>Tagihan jatuh tempo<a href="#" onclick="ke(\'tagihan\');return false">Semua</a></h3>'
@@ -602,7 +613,7 @@ function urutTrx(a,b){ return a.Tanggal === b.Tanggal ? String(b.Dibuat||'').loc
 function itemTrx(t){
   var masuk = t.Jenis === 'Masuk';
   var judul = t.Keterangan || (masuk ? 'Uang masuk' : namaAmplop(t.Amplop_ID) || 'Pengeluaran');
-  var sub = [tglPendek(t.Tanggal), masuk ? '' : namaAmplop(t.Amplop_ID), t.Pencatat].filter(Boolean).join(', ');
+  var sub = [tglPendek(t.Tanggal), masuk ? '' : namaAmplop(t.Amplop_ID), sumberSemua().length > 1 ? namaSumber(idSumber(t)) : '', t.Pencatat].filter(Boolean).join(', ');
   return '<div class="item" onclick="formCatat(\''+t.ID+'\')"><div class="t"><b>'+esc(judul)+'</b><span class="kecil">'+esc(sub)+'</span></div>'
     + '<span class="'+(masuk?'plus':'minus')+'">'+(masuk?'+':'-')+rp(t.Nominal)+'</span></div>';
 }
@@ -617,6 +628,7 @@ function formCatat(arg){
   fokus('fNom');
 }
 function isiFormCatat(){
+  isiUlang = isiFormCatat;
   var r = R(), edit = !!F.ID, ref = F.Ref_Tipe;
   var html = '';
   if (!ref) html += '<div class="saklar"><button class="'+(F.Jenis==='Keluar'?'on':'')+'" onclick="F.Jenis=\'Keluar\';simpanIsian();isiFormCatat()">Keluar</button><button class="masuk '+(F.Jenis==='Masuk'?'on':'')+'" onclick="F.Jenis=\'Masuk\';simpanIsian();isiFormCatat()">Masuk</button></div>';
@@ -626,6 +638,7 @@ function isiFormCatat(){
     html += '<label class="f">Dari amplop mana?</label><div class="pilih">' + r.amplop.map(function(a){
       return '<button class="'+(F.Amplop_ID===a.ID?'on':'')+'" onclick="F.Amplop_ID=\''+a.ID+'\';simpanIsian();isiFormCatat()">'+esc(a.Nama)+'<small>sisa '+rp(a.sisa)+'</small></button>'; }).join('') + '</div>';
   } else html += '<div class="kecil" style="margin-top:6px">Uang masuk otomatis dibagi ke amplop sesuai persen di Pengaturan.</div>';
+  if (sumberSemua().length > 1) html += pilihSumber('F.Sumber_ID', F.Sumber_ID || 'TUNAI', F.Jenis === 'Masuk' ? 'Masuk ke mana?' : 'Bayar pakai apa?');
   html += '<label class="f">Untuk apa? (boleh kosong)</label><input class="i" id="fKet" maxlength="80" placeholder="'+(F.Jenis==='Masuk'?'Contoh: Gaji, jualan':'Contoh: Belanja dapur')+'" value="'+esc(F.Keterangan)+'">';
   html += '<label class="f">Tanggal</label><input class="i" type="date" id="fTgl" value="'+esc(F.Tanggal)+'">';
   if (pencatat()) html += '<div class="kecil" style="margin-top:8px">Dicatat oleh '+esc(F.Pencatat || pencatat())+(anggota().length>1?' <button class="tautan" onclick="tutup();pilihPencatat()">ganti</button>':'')+'</div>';
@@ -634,14 +647,14 @@ function isiFormCatat(){
   if (edit) html += '<div style="height:8px"></div><button class="tombol bahaya" onclick="hapusCatat()">Hapus catatan ini</button>';
   laci(edit ? 'Ubah catatan' : (F.Jenis === 'Masuk' ? 'Catat uang masuk' : 'Catat pengeluaran'), html);
 }
-function simpanIsian(){ var n=$('fNom'), k=$('fKet'), t=$('fTgl'); if(n) F.Nominal = angka(n.value); if(k) F.Keterangan = k.value; if(t) F.Tanggal = t.value; }
+function simpanIsian(){ var o = isiUlang === isiFormPindah ? P : F, n=$('fNom'), k=$('fKet'), t=$('fTgl'); if(n) o.Nominal = angka(n.value); if(k) o.Keterangan = k.value; if(t) o.Tanggal = t.value; }
 function simpanCatat(){
   simpanIsian();
   if (!F.Nominal) return alert('Isi nominalnya dulu.');
   if (!F.Tanggal) F.Tanggal = hariIni();
   if (F.Jenis === 'Keluar' && !F.Amplop_ID) return alert('Pilih amplopnya dulu.');
   var baris = {ID:F.ID || idBaru('X'), Tanggal:F.Tanggal, Jenis:F.Jenis, Nominal:F.Nominal, Amplop_ID:F.Jenis==='Keluar'?F.Amplop_ID:'',
-    Keterangan:F.Keterangan.trim(), Pencatat:F.Pencatat || pencatat(), Ref_Tipe:F.Ref_Tipe||'', Ref_ID:F.Ref_ID||'', Dibuat:F.Dibuat || new Date().toISOString()};
+    Keterangan:F.Keterangan.trim(), Pencatat:F.Pencatat || pencatat(), Ref_Tipe:F.Ref_Tipe||'', Ref_ID:F.Ref_ID||'', Dibuat:F.Dibuat || new Date().toISOString(), Sumber_ID:F.Sumber_ID||''};
   var ops = [{op:'simpan',tabel:'TRANSAKSI',baris:baris}];
   if (F._karantina) ops.push({op:'simpan',tabel:'KARANTINA',baris:Object.assign({}, F._karantina, {Status:'Jadi Beli', Diputuskan:hariIni()})});
   tutup(); simpan(ops, F.Jenis === 'Masuk' ? 'Uang masuk tercatat' : 'Tercatat');
@@ -671,6 +684,112 @@ function ikonTagihan(nama){
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>';
 }
 function singkat(n){ n = Math.abs(n); if (n >= 1000000) return (Math.round(n/100000)/10).toString().replace('.',',') + 'jt'; return Math.round(n/1000) + 'rb'; }
+/* ---------- Sumber dana: bayar pakai apa ---------- */
+var JENIS_SUMBER = {'Tunai':'tunai', 'Bank':'rekening bank', 'E-wallet':'e-wallet'};
+var WARNA_SUMBER = {'Tunai':'#7A9A4A', 'Bank':'#2E6FB5', 'E-wallet':'#118EEA'};
+function sumberSemua(){
+  if (!S.data.sumber) S.data.sumber = [];
+  if (!S.data.pindah) S.data.pindah = [];
+  var aktif = S.data.sumber.filter(function(x){ return x.Aktif !== 'Tidak'; });
+  if (!aktif.some(function(x){ return x.ID === 'TUNAI'; })) aktif.unshift({ID:'TUNAI', Nama:'Tunai', Jenis:'Tunai', Saldo_Awal:0, Tgl_Awal:'', Urut:0, _bawaan:true});
+  return aktif.sort(function(a,b){ return a.ID === 'TUNAI' ? -1 : b.ID === 'TUNAI' ? 1 : (+a.Urut||0) - (+b.Urut||0); });
+}
+function idSumber(t){ return t.Sumber_ID || 'TUNAI'; }
+function namaSumber(id){ var x = sumberSemua().filter(function(s){ return s.ID === (id || 'TUNAI'); })[0] || S.data.sumber.filter(function(s){ return s.ID === id; })[0]; return x ? x.Nama : 'Tunai'; }
+function saldoSumber(x){
+  var awal = x.Tgl_Awal || '', n = +x.Saldo_Awal || 0;
+  S.data.transaksi.forEach(function(t){ if (idSumber(t) !== x.ID || (awal && t.Tanggal < awal)) return; n += (t.Jenis === 'Masuk' ? 1 : -1) * (+t.Nominal || 0); });
+  S.data.pindah.forEach(function(p){ if (awal && p.Tanggal < awal) return; if (p.Ke === x.ID) n += +p.Nominal || 0; if (p.Dari === x.ID) n -= +p.Nominal || 0; });
+  return n;
+}
+function ikonSumber(x){ var t = String(x.Nama || '?').trim(); var k = t.length <= 5 ? t : t.split(/\s+/).map(function(w){ return w[0]; }).join('').slice(0,3) || t.slice(0,3);
+  k = x.Jenis === 'Tunai' ? 'Rp' : k.toUpperCase().slice(0,5);
+  return '<span class="ik" style="background:'+(WARNA_SUMBER[x.Jenis]||'#7A7068')+'">'+esc(k)+'</span>'; }
+function kartuSumber(){
+  var list = sumberSemua(), total = 0;
+  var html = '<div class="kartu"><h3>Uang ada di mana<a href="#" onclick="formPindah();return false">Pindah dana</a></h3>';
+  html += list.map(function(x){ var n = saldoSumber(x); total += n;
+    return '<div class="sb">'+ikonSumber(x)+'<div class="t"><b>'+esc(x.Nama)+'</b><span class="kecil">'+(JENIS_SUMBER[x.Jenis]||'')+'</span></div><span class="n"'+(n<0?' style="color:var(--merah)"':'')+'>'+rp(n)+'</span></div>'; }).join('');
+  if (list.length > 1) html += '<div class="sb-total"><span>Total</span><span>'+rp(total)+'</span></div>';
+  if (list.length === 1 && list[0]._bawaan) html += '<div class="kecil" style="margin-top:6px">Tambahkan rekening bank atau e-wallet dan saldo awalnya di <a href="#" onclick="ke(\'pengaturan\');return false" style="color:var(--oranye2)">Pengaturan</a>.</div>';
+  html += '<div style="height:10px"></div><button class="tombol dua" onclick="formCocok()">Cocokkan dengan saldo nyata</button></div>';
+  return html;
+}
+function pilihSumber(field, nilai, label){
+  return '<label class="f">'+label+'</label><div class="pilih">' + sumberSemua().map(function(x){
+    return '<button class="'+(nilai===x.ID?'on':'')+'" onclick="'+field+'=\''+x.ID+'\';simpanIsian();isiUlang()">'+esc(x.Nama)+'</button>'; }).join('') + '</div>';
+}
+var isiUlang = function(){};
+/* Pindah dana: tarik tunai, top up e-wallet. Tidak dihitung uang keluar. */
+var P = {};
+function formPindah(id){
+  var list = sumberSemua(), lama = id ? S.data.pindah.filter(function(x){ return x.ID === id; })[0] : null;
+  if (!lama && list.length < 2) { alert('Tambahkan dulu rekening bank atau e-wallet di Pengaturan, supaya ada tempat memindah uang.'); ke('pengaturan'); return; }
+  P = lama ? Object.assign({}, lama) : {ID:'', Dari:(list[1]||list[0]).ID, Ke:list[0].ID, Nominal:'', Keterangan:'', Tanggal:hariIni()};
+  isiFormPindah(); fokus('fNom');
+}
+function isiFormPindah(){
+  isiUlang = isiFormPindah;
+  var html = '<div class="kecil" style="margin-bottom:4px">Contoh: tarik tunai dari ATM, top up e-wallet. Tidak dihitung sebagai uang keluar.</div>';
+  html += pilihSumber('P.Dari', P.Dari, 'Dari');
+  html += pilihSumber('P.Ke', P.Ke, 'Ke');
+  html += '<label class="f">Berapa?</label><input class="i nom" id="fNom" inputmode="numeric" placeholder="0" value="'+(P.Nominal?Number(P.Nominal).toLocaleString('id-ID'):'')+'" oninput="nominalInput(this)">';
+  html += '<label class="f">Keterangan (boleh kosong)</label><input class="i" id="fKet" maxlength="80" placeholder="Contoh: Tarik tunai" value="'+esc(P.Keterangan)+'">';
+  html += '<label class="f">Tanggal</label><input class="i" type="date" id="fTgl" value="'+esc(P.Tanggal)+'">';
+  html += '<div style="height:14px"></div><button class="tombol" onclick="simpanPindah()">Simpan</button>';
+  if (P.ID) html += '<div style="height:8px"></div><button class="tombol bahaya" onclick="hapusPindah()">Hapus</button>';
+  var akhir = S.data.pindah.slice().sort(function(a,b){ return a.Tanggal === b.Tanggal ? String(b.Dibuat||'').localeCompare(String(a.Dibuat||'')) : (a.Tanggal < b.Tanggal ? 1 : -1); }).slice(0,5);
+  if (!P.ID && akhir.length) html += '<div class="kartu" style="margin-top:14px"><h3>Pindah dana terakhir</h3>' + akhir.map(function(x){
+    return '<div class="item" onclick="formPindah(\''+x.ID+'\')"><div class="t"><b>'+esc(namaSumber(x.Dari))+' ke '+esc(namaSumber(x.Ke))+'</b><span class="kecil">'+esc([tglPendek(x.Tanggal), x.Keterangan].filter(Boolean).join(', '))+'</span></div><span class="minus">'+rp(x.Nominal)+'</span></div>'; }).join('') + '</div>';
+  laci(P.ID ? 'Ubah pindah dana' : 'Pindah dana', html);
+}
+function simpanPindah(){
+  simpanIsian();
+  if (!P.Nominal) return alert('Isi nominalnya dulu.');
+  if (P.Dari === P.Ke) return alert('Pilih sumber yang berbeda untuk Dari dan Ke.');
+  var baris = {ID:P.ID || idBaru('P'), Tanggal:P.Tanggal || hariIni(), Dari:P.Dari, Ke:P.Ke, Nominal:P.Nominal, Keterangan:String(P.Keterangan||'').trim(), Pencatat:P.Pencatat || pencatat(), Dibuat:P.Dibuat || new Date().toISOString()};
+  tutup(); simpan([{op:'simpan',tabel:'PINDAH',baris:baris}], 'Pindah dana tercatat');
+}
+function hapusPindah(){ if (!confirm('Hapus catatan pindah dana ini?')) return; tutup(); simpan([{op:'hapus',tabel:'PINDAH',id:P.ID}], 'Dihapus'); }
+/* Cocokkan saldo catatan dengan saldo nyata */
+function formCocok(){
+  var html = '<div class="kecil" style="margin-bottom:8px">Ketik saldo yang terlihat di dompet, m-banking, dan aplikasi e-wallet.</div><div class="kartu" style="padding:6px 14px">';
+  html += sumberSemua().map(function(x){ return '<div class="cocok"><div class="t"><b>'+esc(x.Nama)+'</b><span class="kecil">catatan '+rp(saldoSumber(x))+'</span></div><input class="i" inputmode="numeric" placeholder="0" data-cocok="'+x.ID+'" oninput="nominalInput(this);hitungCocok()"></div><div class="selisih" id="sel_'+x.ID+'"></div>'; }).join('');
+  html += '</div><div id="cocokAksi"></div>';
+  laci('Cocokkan saldo', html);
+}
+function dataCocok(){
+  return sumberSemua().map(function(x){ var el = document.querySelector('[data-cocok="'+x.ID+'"]'); var isi = el && el.value !== ''; var nyata = isi ? angka(el.value) : null;
+    return {x:x, nyata:nyata, selisih: isi ? nyata - saldoSumber(x) : 0, isi:isi}; });
+}
+function hitungCocok(){
+  var d = dataCocok(), beda = d.filter(function(o){ return o.isi && o.selisih !== 0; });
+  d.forEach(function(o){ var el = $('sel_'+o.x.ID); if (!el) return;
+    el.innerHTML = !o.isi ? '' : o.selisih === 0 ? '<span style="color:var(--hijau)">cocok</span>' : o.selisih < 0 ? '<span style="color:var(--merah)">kurang '+rp(-o.selisih)+'</span>' : '<span style="color:var(--oranye2)">lebih '+rp(o.selisih)+'</span>'; });
+  var html = '';
+  if (beda.length){
+    var kurang = beda.filter(function(o){ return o.selisih < 0; }), lebih = beda.filter(function(o){ return o.selisih > 0; });
+    html += '<div class="pesan" style="margin-top:0">' + beda.map(function(o){ return esc(o.x.Nama)+(o.selisih<0?' kurang ':' lebih ')+rp(Math.abs(o.selisih)); }).join(', ') + '. '
+      + (kurang.length ? 'Mungkin ada belanja yang lupa dicatat.' : 'Mungkin ada uang masuk yang belum dicatat.') + '</div><div style="height:10px"></div>';
+    html += '<button class="tombol" onclick="catatSelisih()">Catat selisihnya'+(kurang.length&&!lebih.length?' sebagai pengeluaran':(!kurang.length?' sebagai uang masuk':''))+'</button>';
+    html += '<button class="tautan" style="width:100%" onclick="samakanSaldo()">Ubah saldo saja, tanpa dicatat</button>';
+  } else if (d.some(function(o){ return o.isi; })) html += '<div class="pesan" style="margin-top:0">Semua yang diisi sudah cocok dengan catatan. Mantap.</div>';
+  $('cocokAksi').innerHTML = html;
+}
+function catatSelisih(){
+  var beda = dataCocok().filter(function(o){ return o.isi && o.selisih !== 0; }); if (!beda.length) return;
+  var harian = (amplopUrut().filter(function(a){ return a.Harian === 'Ya' || a.Harian === true; })[0] || amplopUrut()[0] || {}).ID || '';
+  var ops = beda.map(function(o){ var keluar = o.selisih < 0;
+    return {op:'simpan',tabel:'TRANSAKSI',baris:{ID:idBaru('X'), Tanggal:hariIni(), Jenis:keluar?'Keluar':'Masuk', Nominal:Math.abs(o.selisih), Amplop_ID:keluar?harian:'',
+      Keterangan:keluar?'Selisih saldo, lupa dicatat':'Selisih saldo, belum dicatat', Pencatat:pencatat(), Ref_Tipe:'', Ref_ID:'', Dibuat:new Date().toISOString(), Sumber_ID:o.x.ID}}; });
+  tutup(); simpan(ops, 'Selisih dicatat, saldo sudah cocok');
+}
+function samakanSaldo(){
+  var beda = dataCocok().filter(function(o){ return o.isi && o.selisih !== 0; }); if (!beda.length) return;
+  var ops = beda.map(function(o){ var x = o.x;
+    return {op:'simpan',tabel:'SUMBER',baris:{ID:x.ID, Nama:x.Nama, Jenis:x.Jenis, Saldo_Awal:(+x.Saldo_Awal||0) + o.selisih, Tgl_Awal:x.Tgl_Awal || '', Urut:+x.Urut||0, Aktif:'Ya'}}; });
+  tutup(); simpan(ops, 'Saldo disamakan');
+}
 function stripTujuhHari(){
   var p = R().periode, r = Hitung.ringkas(S.data, hariIni());
   var harianIds = {}; r.amplop.forEach(function(a){ if (a.Harian) harianIds[a.ID] = 1; });
@@ -1005,6 +1124,12 @@ function layarPengaturan(){
     + '<label class="f">Setoran impian diambil dari</label>' + pilihAmp('pTabung', s.amplop_tabungan)
     + '<label class="f">Tagihan baru dibayar dari</label>' + pilihAmp('pTagih', s.amplop_tagihan)
     + '<div class="kecil" style="margin-top:8px">Mengubah persen atau tanggal gajian ikut mengubah hitungan periode yang sudah lewat.</div></div>';
+  html += '<div class="kartu"><h3>Sumber dana</h3><div class="kecil">Tempat uang disimpan, misalnya Tunai, BRI, DANA. Isi saldo yang ada hari ini. Catatan mulai tanggal itu ikut menambah atau mengurangi saldonya.</div>'
+    + sumberSemua().map(function(x){ return '<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--krem2)" data-sb="'+x.ID+'"><div class="baris"><input class="i" style="flex:1" data-sbnama="'+x.ID+'" value="'+esc(x.Nama)+'"'+(x.ID==='TUNAI'?' readonly':'')+'>'
+      + '<select class="i" style="width:130px" data-sbjenis="'+x.ID+'"'+(x.ID==='TUNAI'?' disabled':'')+'>'+Object.keys(JENIS_SUMBER).filter(function(j){ return x.ID==='TUNAI' || j!=='Tunai'; }).map(function(j){ return '<option value="'+j+'"'+(x.Jenis===j?' selected':'')+'>'+j+'</option>'; }).join('')+'</select></div>'
+      + '<div class="baris" style="margin-top:6px"><span class="kecil" style="flex:none">Saldo awal'+(x.Tgl_Awal?' per '+tglPendek(x.Tgl_Awal):'')+'</span><input class="i" style="flex:1;text-align:right" inputmode="numeric" data-sbsaldo="'+x.ID+'" value="'+((+x.Saldo_Awal||0)?Number(x.Saldo_Awal).toLocaleString('id-ID'):'')+'" placeholder="0" oninput="nominalInput(this)">'
+      + (x.ID!=='TUNAI'?'<button class="tautan" style="color:var(--merah)" onclick="hapusSumber(\''+x.ID+'\')">Hapus</button>':'')+'</div></div>'; }).join('')
+    + '<div style="margin-top:10px"><button class="tautan" onclick="tambahSumber()">+ Tambah rekening atau e-wallet</button></div></div>';
   html += '<button class="tombol" onclick="simpanPengaturan()">Simpan pengaturan</button><div style="height:10px"></div>';
   html += '<div class="kartu">' + (anggota().length > 1 ? '<button class="tombol dua" onclick="pilihPencatat()">Ganti yang pegang HP ini ('+esc(pencatat())+')</button><div style="height:8px"></div>' : '')
     + '<button class="tombol bahaya" onclick="keluar()">Keluar dari HP ini</button></div>';
@@ -1012,10 +1137,43 @@ function layarPengaturan(){
   setTimeout(cekTotal, 0);
   return html;
 }
+/* Render ulang Pengaturan tanpa membuang isian yang belum disimpan */
+function kunciIsian(el){ if (el.id) return '#'+el.id; for (var i = 0; i < el.attributes.length; i++){ var a = el.attributes[i]; if (/^data-/.test(a.name)) return a.name+'='+a.value; } return ''; }
+function renderJagaIsian(){
+  var simpanan = {};
+  document.querySelectorAll('#isi input, #isi select').forEach(function(el){ var k = kunciIsian(el); if (k) simpanan[k] = el.type === 'checkbox' ? el.checked : el.value; });
+  render();
+  document.querySelectorAll('#isi input, #isi select').forEach(function(el){ var k = kunciIsian(el); if (k && k in simpanan){ if (el.type === 'checkbox') el.checked = simpanan[k]; else el.value = simpanan[k]; } });
+  if (typeof cekTotal === 'function') cekTotal();
+}
+function tambahSumber(){
+  sumberSemua();
+  S.data.sumber.push({ID:idBaru('S'), Nama:'', Jenis:'E-wallet', Saldo_Awal:0, Tgl_Awal:'', Urut:S.data.sumber.length + 1, Aktif:'Ya', _baru:true});
+  renderJagaIsian(); setTimeout(function(){ var el = document.querySelectorAll('[data-sbnama]'); el = el[el.length-1]; if (el){ el.placeholder = 'Contoh: BRI, DANA'; el.focus(); } }, 50);
+}
+function hapusSumber(id){
+  var x = S.data.sumber.filter(function(s){ return s.ID === id; })[0]; if (!x) return;
+  if (x._baru){ S.data.sumber = S.data.sumber.filter(function(s){ return s.ID !== id; }); return renderJagaIsian(); }
+  if (!confirm('Hapus '+(x.Nama||'sumber ini')+' dari daftar? Catatan lama yang memakai sumber ini tetap ada.')) return;
+  simpan([{op:'simpan',tabel:'SUMBER',baris:Object.assign({}, x, {Aktif:'Tidak'})}], 'Sumber dana dihapus');
+}
+function opsSumber(){
+  var ops = [];
+  sumberSemua().forEach(function(x, i){
+    var nama = x.ID === 'TUNAI' ? 'Tunai' : ((document.querySelector('[data-sbnama="'+x.ID+'"]')||{}).value || '').trim();
+    if (!nama){ if (x._baru){ S.data.sumber = S.data.sumber.filter(function(s){ return s.ID !== x.ID; }); return; } nama = x.Nama || 'Sumber'; }
+    var jenis = x.ID === 'TUNAI' ? 'Tunai' : (document.querySelector('[data-sbjenis="'+x.ID+'"]')||{}).value || x.Jenis;
+    var saldo = angka((document.querySelector('[data-sbsaldo="'+x.ID+'"]')||{}).value);
+    var berubah = (x._bawaan && (saldo !== 0 || sumberSemua().length > 1)) || x._baru || nama !== x.Nama || jenis !== x.Jenis || saldo !== (+x.Saldo_Awal||0);
+    if (berubah) ops.push({op:'simpan',tabel:'SUMBER',baris:{ID:x.ID, Nama:nama, Jenis:jenis, Saldo_Awal:saldo, Tgl_Awal:x.Tgl_Awal || hariIni(), Urut:i, Aktif:'Ya'}});
+  });
+  S.data.sumber.forEach(function(x){ delete x._baru; });
+  return ops;
+}
 function tambahAmplop(){
   var id = idBaru('A');
   S.data.amplop.push({ID:id, Nama:'Amplop baru', Persen:0, Harian:'Tidak', Urut:S.data.amplop.length + 1, _baru:true});
-  render();
+  renderJagaIsian();
 }
 function simpanPengaturan(){
   if (cekTotal() !== 100) return alert('Total amplop harus 100%. Sekarang ' + cekTotal() + '%.');
@@ -1028,6 +1186,7 @@ function simpanPengaturan(){
       Harian:document.querySelector('[data-harian="'+x.ID+'"]').checked ? 'Ya' : 'Tidak', Urut:i + 1}});
   });
   S.data.amplop.forEach(function(x){ delete x._baru; });
+  ops = ops.concat(opsSumber());
   if (ag.split(',').filter(Boolean).length <= 1) LS.setItem('da_pencatat_' + S.kode, ag);
   S.layar = 'beranda'; simpan(ops, 'Pengaturan disimpan');
 }
