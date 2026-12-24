@@ -490,7 +490,7 @@ function masuk(kode){
   if (!kode) return;
   var b = $('btnMasuk'); if (b){ b.disabled = true; b.textContent = 'Membuka dompet...'; }
   google.script.run.withSuccessHandler(function(h){
-    S.kode = h.kode; S.data = h.data; S.terakhirMuat = Date.now(); S.hp = h.hp || null;
+    S.kode = h.kode; S.data = h.data; S.terakhirMuat = Date.now(); S.hp = h.hp || null; S.tg = h.tg || '';
     LS.setItem('da_kode', h.kode);
     mulai();
   }).withFailureHandler(function(e){
@@ -1192,6 +1192,8 @@ function layarPengaturan(){
       + (x.ID!=='TUNAI'?'<button class="tautan" style="color:var(--merah)" onclick="hapusSumber(\''+x.ID+'\')">Hapus</button>':'')+'</div></div>'; }).join('')
     + '<div style="margin-top:10px"><button class="tautan" onclick="tambahSumber()">+ Tambah rekening atau e-wallet</button></div></div>';
   html += '<button class="tombol" onclick="simpanPengaturan()">Simpan pengaturan</button><div style="height:10px"></div>';
+  if (S.tg) html += '<div class="kartu"><h3>Catat lewat Telegram</h3><div class="kecil">Ketik <b>bensin 20rb</b> di Telegram, langsung tercatat di sini. Bot juga mengirim ringkasan tiap malam dan mengingatkan tagihan. Telegram dihitung sebagai satu HP.</div><div style="height:10px"></div>'
+    + '<a class="tombol dua" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://t.me/'+encodeURIComponent(S.tg)+'?start='+encodeURIComponent(S.kode)+'">Sambungkan Telegram</a></div>';
   html += kartuHp();
   html += '<div class="kartu">' + (anggota().length > 1 ? '<button class="tombol dua" onclick="pilihPencatat()">Ganti yang pegang HP ini ('+esc(pencatat())+')</button><div style="height:8px"></div>' : '')
     + '<button class="tombol bahaya" onclick="keluar()">Keluar dari HP ini</button></div>';
