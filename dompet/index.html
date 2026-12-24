@@ -713,6 +713,10 @@ function simpanCatat(){
   if (!F.Nominal) return alert('Isi nominalnya dulu.');
   if (!F.Tanggal) F.Tanggal = hariIni();
   if (F.Jenis === 'Keluar' && !F.Amplop_ID) return alert('Pilih amplopnya dulu.');
+  if (F.Jenis === 'Keluar'){
+    var sm = saldoSetelah(F.Sumber_ID, F.Nominal, F.Tanggal, F.ID);
+    if (sm && sm.sesudah < 0 && !confirm('Saldo ' + sm.x.Nama + ' jadi minus ' + rp(-sm.sesudah) + '.\n\nTetap simpan? Pilih Batal untuk ganti sumber.')) return;
+  }
   var baris = {ID:F.ID || idBaru('X'), Tanggal:F.Tanggal, Jenis:F.Jenis, Nominal:F.Nominal, Amplop_ID:F.Jenis==='Keluar'?F.Amplop_ID:'',
     Keterangan:F.Keterangan.trim(), Pencatat:F.Pencatat || pencatat(), Ref_Tipe:F.Ref_Tipe||'', Ref_ID:F.Ref_ID||'', Dibuat:F.Dibuat || new Date().toISOString(), Sumber_ID:F.Sumber_ID||''};
   var ops = [{op:'simpan',tabel:'TRANSAKSI',baris:baris}];
@@ -762,6 +766,17 @@ function saldoSumber(x){
   S.data.pindah.forEach(function(p){ if (awal && p.Tanggal < awal) return; if (p.Ke === x.ID) n += +p.Nominal || 0; if (p.Dari === x.ID) n -= +p.Nominal || 0; });
   return n;
 }
+/* Saldo sumber setelah uang keluar. null kalau sumbernya belum diatur saldo awalnya. */
+function saldoSetelah(idSb, keluar, tgl, kecualiTrx, kecualiPindah){
+  var x = sumberSemua().filter(function(s){ return s.ID === (idSb || 'TUNAI'); })[0];
+  if (!x || x._bawaan || x._baru || (x.Tgl_Awal && tgl < x.Tgl_Awal)) return null;
+  var n = saldoSumber(x), awal = x.Tgl_Awal || '';
+  if (kecualiTrx){ var t = S.data.transaksi.filter(function(r){ return r.ID === kecualiTrx; })[0];
+    if (t && idSumber(t) === x.ID && !(awal && t.Tanggal < awal)) n -= (t.Jenis === 'Masuk' ? 1 : -1) * (+t.Nominal || 0); }
+  if (kecualiPindah){ var q = S.data.pindah.filter(function(r){ return r.ID === kecualiPindah; })[0];
+    if (q && !(awal && q.Tanggal < awal)){ if (q.Ke === x.ID) n -= +q.Nominal || 0; if (q.Dari === x.ID) n += +q.Nominal || 0; } }
+  return { x: x, sebelum: n, sesudah: n - keluar };
+}
 function ikonSumber(x){ var t = String(x.Nama || '?').trim(); var k = t.length <= 5 ? t : t.split(/\s+/).map(function(w){ return w[0]; }).join('').slice(0,3) || t.slice(0,3);
   k = x.Jenis === 'Tunai' ? 'Rp' : k.toUpperCase().slice(0,5);
   return '<span class="ik" style="background:'+(WARNA_SUMBER[x.Jenis]||'#7A7068')+'">'+esc(k)+'</span>'; }
@@ -807,6 +822,8 @@ function simpanPindah(){
   simpanIsian();
   if (!P.Nominal) return alert('Isi nominalnya dulu.');
   if (P.Dari === P.Ke) return alert('Pilih sumber yang berbeda untuk Dari dan Ke.');
+  var sp = saldoSetelah(P.Dari, P.Nominal, P.Tanggal || hariIni(), null, P.ID);
+  if (sp && sp.sesudah < 0) return alert('Saldo ' + sp.x.Nama + ' cuma ' + rp(sp.sebelum) + ', jadi tidak cukup untuk dipindah ' + rp(P.Nominal) + '. Kalau saldo di catatan belum pas, cocokkan saldo dulu di Beranda.');
   var baris = {ID:P.ID || idBaru('P'), Tanggal:P.Tanggal || hariIni(), Dari:P.Dari, Ke:P.Ke, Nominal:P.Nominal, Keterangan:String(P.Keterangan||'').trim(), Pencatat:P.Pencatat || pencatat(), Dibuat:P.Dibuat || new Date().toISOString()};
   tutup(); simpan([{op:'simpan',tabel:'PINDAH',baris:baris}], 'Pindah dana tercatat');
 }
@@ -1192,8 +1209,14 @@ function layarPengaturan(){
       + (x.ID!=='TUNAI'?'<button class="tautan" style="color:var(--merah)" onclick="hapusSumber(\''+x.ID+'\')">Hapus</button>':'')+'</div></div>'; }).join('')
     + '<div style="margin-top:10px"><button class="tautan" onclick="tambahSumber()">+ Tambah rekening atau e-wallet</button></div></div>';
   html += '<button class="tombol" onclick="simpanPengaturan()">Simpan pengaturan</button><div style="height:10px"></div>';
-  if (S.tg) html += '<div class="kartu"><h3>Catat lewat Telegram</h3><div class="kecil">Ketik <b>bensin 20rb</b> di Telegram, langsung tercatat di sini. Bot juga mengirim ringkasan tiap malam dan mengingatkan tagihan. Telegram dihitung sebagai satu HP.</div><div style="height:10px"></div>'
-    + '<a class="tombol dua" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://t.me/'+encodeURIComponent(S.tg)+'?start='+encodeURIComponent(S.kode)+'">Sambungkan Telegram</a></div>';
+  if (S.tg){
+    var tgAda = (S.hp||[]).filter(function(d){ return /^TGCHAT-/.test(d.id); });
+    html += '<div class="kartu"><h3>Catat lewat Telegram</h3>'
+      + (tgAda.length ? '<div class="pesan" style="margin-top:0">Tersambung: <b>'+esc(tgAda.map(function(d){ return d.nama || 'Telegram'; }).join(', '))+'</b>. Ketik <b>bensin 20rb</b> di bot, langsung tercatat di sini.</div>'
+        : '<div class="kecil">Ketik <b>bensin 20rb</b> di Telegram, langsung tercatat di sini. Bot juga mengirim ringkasan tiap malam dan mengingatkan tagihan. Telegram dihitung sebagai satu HP.</div>')
+      + '<div style="height:10px"></div><a class="tombol dua" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://t.me/'+encodeURIComponent(S.tg)+(tgAda.length ? '' : '?start='+encodeURIComponent(S.kode))+'">'+(tgAda.length ? 'Buka bot Telegram' : 'Sambungkan Telegram')+'</a>'
+      + (tgAda.length ? '<div class="kecil" style="margin-top:8px">Mau sambungkan Telegram anggota lain? Bagikan kode akses ke mereka, lalu kirim kodenya ke bot @'+esc(S.tg)+'.</div>' : '') + '</div>';
+  }
   html += kartuHp();
   html += '<div class="kartu">' + (anggota().length > 1 ? '<button class="tombol dua" onclick="pilihPencatat()">Ganti yang pegang HP ini ('+esc(pencatat())+')</button><div style="height:8px"></div>' : '')
     + '<button class="tombol bahaya" onclick="keluar()">Keluar dari HP ini</button></div>';
