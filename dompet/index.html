@@ -715,7 +715,7 @@ function simpanCatat(){
   if (F.Jenis === 'Keluar' && !F.Amplop_ID) return alert('Pilih amplopnya dulu.');
   if (F.Jenis === 'Keluar'){
     var sm = saldoSetelah(F.Sumber_ID, F.Nominal, F.Tanggal, F.ID);
-    if (sm && sm.sesudah < 0 && !confirm('Saldo ' + sm.x.Nama + ' jadi minus ' + rp(-sm.sesudah) + '.\n\nTetap simpan? Pilih Batal untuk ganti sumber.')) return;
+    if (sm && sm.sesudah < 0 && !confirm('Saldo ' + sm.x.Nama + ' jadi minus ' + rp(-sm.sesudah) + (sm.x._bawaan ? ', karena uang masuk dan saldo awal yang tercatat belum cukup.' : '.') + '\n\nTetap simpan? Pilih Batal untuk ganti sumber.')) return;
   }
   var baris = {ID:F.ID || idBaru('X'), Tanggal:F.Tanggal, Jenis:F.Jenis, Nominal:F.Nominal, Amplop_ID:F.Jenis==='Keluar'?F.Amplop_ID:'',
     Keterangan:F.Keterangan.trim(), Pencatat:F.Pencatat || pencatat(), Ref_Tipe:F.Ref_Tipe||'', Ref_ID:F.Ref_ID||'', Dibuat:F.Dibuat || new Date().toISOString(), Sumber_ID:F.Sumber_ID||''};
@@ -769,7 +769,7 @@ function saldoSumber(x){
 /* Saldo sumber setelah uang keluar. null kalau sumbernya belum diatur saldo awalnya. */
 function saldoSetelah(idSb, keluar, tgl, kecualiTrx, kecualiPindah){
   var x = sumberSemua().filter(function(s){ return s.ID === (idSb || 'TUNAI'); })[0];
-  if (!x || x._bawaan || x._baru || (x.Tgl_Awal && tgl < x.Tgl_Awal)) return null;
+  if (!x || x._baru || (x.Tgl_Awal && tgl < x.Tgl_Awal)) return null;
   var n = saldoSumber(x), awal = x.Tgl_Awal || '';
   if (kecualiTrx){ var t = S.data.transaksi.filter(function(r){ return r.ID === kecualiTrx; })[0];
     if (t && idSumber(t) === x.ID && !(awal && t.Tanggal < awal)) n -= (t.Jenis === 'Masuk' ? 1 : -1) * (+t.Nominal || 0); }

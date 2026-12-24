@@ -1,7 +1,7 @@
 /* Dompet Ayem: penyimpan halaman untuk versi instal.
    Halaman selalu diambil baru dari internet dulu; salinan hanya dipakai saat sinyal putus.
    Data keuangan (script.google.com) tidak pernah disentuh di sini. */
-var CACHE = 'dompet-ayem-v2';
+var CACHE = 'dompet-ayem-v3';
 var AWAL = ['/dompet/', '/dompet/ikon2-192.png', '/dompet/ikon2-512.png', '/dompet/ikon2-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin || url.pathname.indexOf('/dompet/') !== 0) return;
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(function (res) {
+    e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (res) {
       if (res.ok && url.pathname === '/dompet/') { var salin = res.clone(); caches.open(CACHE).then(function (c) { c.put('/dompet/', salin); }); }
       return res;
     }).catch(function () {
