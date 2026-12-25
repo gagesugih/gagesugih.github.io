@@ -106,6 +106,25 @@ input.nom{font-size:28px;font-weight:700;padding:10px 12px}
 .skor{display:flex;align-items:center;gap:14px}
 .skor .angka{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:34px;font-weight:700}
 .skor img{width:84px}
+/* Gerak Jago Ayem: hanya transform, gambarnya tetap yang lama */
+.jg{transform-origin:50% 86%;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.jg-senang{animation:jgLompat .62s ease-in-out .15s 3,jgAyun 5s ease-in-out 2.4s infinite}
+.jg-mikir{animation:jgMikir 1.7s ease-in-out .15s 2,jgAyun 6s ease-in-out 3.9s infinite}
+.jg-kaget{animation:jgKaget .7s ease-out .15s 1,jgAyun 6s ease-in-out 1.5s infinite}
+.jg-menunjuk{animation:jgTunjuk .8s ease-in-out .15s 3,jgTunjuk 5s ease-in-out 3.2s infinite}
+.jg-normal{animation:jgAyun 4s ease-in-out .3s infinite}
+.jg-jalan{animation:jgJalan 2.8s linear infinite}
+.jg.jg-colek{animation:jgColek .6s ease-in-out 1}
+@keyframes jgLompat{0%,100%{transform:none}18%{transform:scale(1.07,.9)}50%{transform:translateY(-11%) scale(.97,1.04)}82%{transform:scale(1.05,.94)}}
+@keyframes jgAyun{0%,70%,100%{transform:none}78%{transform:rotate(-4deg)}86%{transform:rotate(4deg)}93%{transform:rotate(-2deg)}}
+@keyframes jgMikir{0%,100%{transform:none}30%,55%{transform:rotate(-8deg)}80%{transform:rotate(4deg)}}
+@keyframes jgKaget{0%{transform:none}15%{transform:translateY(-10%) scale(1.06)}30%{transform:translateX(-4%) rotate(-3deg)}45%{transform:translateX(4%) rotate(3deg)}60%{transform:translateX(-3%) rotate(-2deg)}75%{transform:translateX(2%) rotate(1deg)}100%{transform:none}}
+@keyframes jgTunjuk{0%,60%,100%{transform:none}80%{transform:translateX(6%) rotate(3deg)}}
+@keyframes jgJalan{0%{transform:translateX(-26%) rotate(-5deg)}8%{transform:translate(-17%,-4%) rotate(5deg)}16%{transform:translateX(-9%) rotate(-5deg)}24%{transform:translate(0,-4%) rotate(5deg)}32%{transform:translateX(9%) rotate(-5deg)}40%{transform:translate(17%,-4%) rotate(5deg)}47%{transform:translateX(26%)}50%{transform:translateX(26%) scaleX(-1)}58%{transform:translate(17%,-4%) scaleX(-1) rotate(5deg)}66%{transform:translateX(9%) scaleX(-1) rotate(-5deg)}74%{transform:translate(0,-4%) scaleX(-1) rotate(5deg)}82%{transform:translateX(-9%) scaleX(-1) rotate(-5deg)}90%{transform:translate(-17%,-4%) scaleX(-1) rotate(5deg)}97%{transform:translateX(-26%) scaleX(-1)}100%{transform:translateX(-26%)}}
+@keyframes jgColek{0%,100%{transform:none}20%{transform:scale(1.12,.85)}50%{transform:translateY(-12%) rotate(-7deg)}75%{transform:rotate(6deg)}}
+.pil img{width:30px;height:30px;border-radius:50%;background:var(--krem);vertical-align:middle;margin:-3px 8px -3px -9px}
+.diam .jg{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.jg,.jg.jg-colek{animation:none}}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2 div{background:var(--krem);border-radius:12px;padding:9px 11px}.grid2 b{display:block;font-size:16px}
 .tagline{text-align:center;margin:20px 0 4px;font-weight:700;font-size:15px}.tagline span{color:var(--oranye)}
@@ -441,7 +460,7 @@ function simpan(ops, pesanOk){
 function kirim(ops, pesanOk){
   S.antre++; pil('Menyimpan...', 0);
   google.script.run.withSuccessHandler(function(){
-    S.antre--; if (!S.antre) pil(pesanOk || 'Tersimpan');
+    S.antre--; if (!S.antre) pil(jagoPil(ops) + (pesanOk || 'Tersimpan'), 2200);
   }).withFailureHandler(function(e){
     S.antre--; if (cekDikeluarkan(e)) return; S.gagal.push(ops);
     pil('Belum tersimpan. <u onclick="kirimUlang()">Coba lagi</u>', 0);
@@ -454,7 +473,7 @@ function layarMasuk(pesan){
   $('nav').style.display = 'none';
   $('isi').innerHTML = '<div class="login"><img class="logo" src="'+IMG.logo+'" alt="gagesugih">'
     + '<h1>Dompet Ayem</h1><p>Catat ringan, dompet aman sampai gajian.</p>'
-    + '<img class="jago" src="'+IMG.normal+'" alt="">'
+    + '<img class="jago jg jg-normal" src="'+IMG.normal+'" alt="">'
     + '<div class="kartu" style="text-align:left"><label class="f" for="kode">Kode akses</label>'
     + '<input class="i" id="kode" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX">'
     + (pesan ? '<div class="peringatan">'+esc(pesan)+'</div>' : '')
@@ -488,7 +507,7 @@ function masuk(kode){
   var diketik = !kode;
   kode = kode || $('kode').value;
   if (!kode) return;
-  var b = $('btnMasuk'); if (b){ b.disabled = true; b.textContent = 'Membuka dompet...'; }
+  var b = $('btnMasuk'); if (b){ b.disabled = true; b.textContent = 'Membuka dompet...'; var j = document.querySelector('.login .jago'); if (j) j.className = 'jago jg jg-jalan'; }
   google.script.run.withSuccessHandler(function(h){
     S.kode = h.kode; S.data = h.data; S.terakhirMuat = Date.now(); S.hp = h.hp || null; S.tg = h.tg || '';
     LS.setItem('da_kode', h.kode);
@@ -554,7 +573,7 @@ function layarAwal(){
   var a = amplopUrut();
   var opsi = ''; for (var t = 1; t <= 31; t++) opsi += '<option'+(String(t)===String(set().tanggal_gajian)?' selected':'')+'>'+t+'</option>';
   $('isi').innerHTML = '<div class="atas"><img src="'+IMG.logo+'"><div class="jd"><b>Selamat datang</b><small>Atur sekali, lalu tinggal catat tiap hari</small></div></div>'
-    + '<div class="kartu"><div class="jatah"><div class="kiri"><b>Tiga hal dulu, cuma sekali.</b><div class="kecil" style="margin-top:4px">Semua bisa diubah lagi nanti di Pengaturan.</div></div><img src="'+IMG.menunjuk+'" style="width:84px;height:86px"></div></div>'
+    + '<div class="kartu"><div class="jatah"><div class="kiri"><b>Tiga hal dulu, cuma sekali.</b><div class="kecil" style="margin-top:4px">Semua bisa diubah lagi nanti di Pengaturan.</div></div><img class="jg jg-menunjuk" src="'+IMG.menunjuk+'" style="width:84px;height:86px"></div></div>'
     + '<div class="kartu"><h3>1. Dompet siapa?</h3>'
     + '<label class="f">Nama dompet</label><input class="i" id="aNama" placeholder="Contoh: Keluarga Budi" value="'+esc(set().nama_keluarga)+'">'
     + '<label class="f">Siapa saja yang ikut mencatat? Pisahkan dengan koma</label><input class="i" id="aAnggota" placeholder="Contoh: Ayah, Ibu" value="'+esc(set().anggota)+'"></div>'
@@ -610,9 +629,10 @@ function kepala(judul, sub){
     + '<button class="ikon" onclick="ke(\'pengaturan\')" aria-label="Pengaturan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>';
 }
 function laci(judul, html){
+  $('isi').classList.add('diam');
   $('laci').innerHTML = '<div class="lapis" onclick="if(event.target===this)tutup()"><div class="laci"><h2>'+esc(judul)+'<button onclick="tutup()" aria-label="Tutup">&times;</button></h2>'+html+'</div></div>';
 }
-function tutup(){ $('laci').innerHTML = ''; }
+function tutup(){ $('laci').innerHTML = ''; $('isi').classList.remove('diam'); }
 function teksPeriode(p){ return tglPendek(p.mulai) + ' s.d. ' + tglPendek(p.selesai); }
 
 /* ---------- Beranda ---------- */
@@ -627,7 +647,7 @@ function layarBeranda(){
   var r = R(), h = r.hari, p = r.periode, s = set();
   var html = kepala(s.nama_keluarga || 'Dompet Ayem', 'Periode ' + teksPeriode(p) + ', gajian ' + (p.sisaHari) + ' hari lagi');
   html += '<div class="kartu hari"><div class="hari-atas"><div><div class="lbl">Jatah aman hari ini</div><span class="chip c-'+h.status.split(' ')[0]+'">'+esc(h.status)+'</span></div>'
-    + '<div class="jago"><img src="'+IMG[JAGO_HARI[h.status]]+'" alt=""></div></div>'
+    + '<div class="jago"><img class="jg jg-'+JAGO_HARI[h.status]+'" src="'+IMG[JAGO_HARI[h.status]]+'" alt=""></div></div>'
     + '<div class="angka-besar">'+rp(h.jatah)+'</div>'
     + (r.masuk > 0 ? '<div class="grid2" style="margin-top:12px"><div><span class="kecil">Dipakai hari ini</span><b>'+rp(h.terpakaiHariIni)+'</b></div><div><span class="kecil">Masih boleh</span><b style="color:'+(h.masihBoleh<0?'var(--merah)':'var(--hijau)')+'">'+rp(h.masihBoleh)+'</b></div></div>' : '')
     + '<div class="pesan">'+PESAN_HARI[h.status]+'</div></div>';
@@ -658,7 +678,7 @@ function layarBeranda(){
   var siap = r.karantina.filter(function(k){ return k.Status === 'Menunggu' && k.bolehDiputuskan; });
   if (siap.length) html += '<div class="kartu" style="box-shadow:inset 0 0 0 2px var(--oranye)"><div class="jatah"><div class="kiri"><b style="font-weight:600">Sudah 72 jam, masih butuh?</b>'
     + siap.map(function(k){ return '<div class="item"><div class="t"><b>'+esc(k.Nama)+'</b><span class="kecil">'+rp(k.Harga)+'</span></div><button class="tombol mini dua" onclick="putusKarantina(\''+k.ID+'\',\'Batal\')">Batal</button><button class="tombol mini" onclick="putusKarantina(\''+k.ID+'\',\'Jadi\')">Beli</button></div>'; }).join('')
-    + '</div><img src="'+IMG.mikir+'" style="width:64px;height:66px;align-self:flex-start"></div></div>';
+    + '</div><img class="jg jg-mikir" src="'+IMG.mikir+'" style="width:64px;height:66px;align-self:flex-start"></div></div>';
   var menunggu = r.karantina.filter(function(k){ return k.Status === 'Menunggu'; });
   html += '<div class="kartu" onclick="ke(\'karantina\')" style="cursor:pointer"><div class="baris"><div><b style="font-weight:600">Karantina jajan</b><div class="kecil">'
     + (menunggu.length ? menunggu.length + ' barang sedang ditahan 72 jam' : 'Pengin beli sesuatu? Tahan dulu 72 jam di sini.')
@@ -1051,7 +1071,7 @@ function layarKarantina(){
   var r = R();
   var html = kepala('Karantina jajan', 'Tahan dulu 72 jam sebelum beli');
   html += '<div class="kartu"><div class="jatah"><div class="kiri"><div class="kecil">Uang terselamatkan</div><div class="besar" style="font-size:26px;color:var(--hijau)">'+rp(r.terselamatkanTotal)+'</div>'
-    + '<div class="kecil">Periode ini '+rp(r.terselamatkanPeriode)+'</div></div><img src="'+IMG.senang+'" style="width:84px;height:86px"></div>'
+    + '<div class="kecil">Periode ini '+rp(r.terselamatkanPeriode)+'</div></div><img class="jg jg-senang" src="'+IMG.senang+'" style="width:84px;height:86px"></div>'
     + '<div class="pesan">Kalau setelah 72 jam masih butuh, silakan beli. Kalau sudah lupa, berarti uangnya selamat.</div></div>';
   var tunggu = r.karantina.filter(function(k){ return k.Status === 'Menunggu'; });
   var lalu = r.karantina.filter(function(k){ return k.Status !== 'Menunggu'; }).reverse().slice(0,20);
@@ -1105,7 +1125,7 @@ function layarRapor(){
   var warna = rp_.skor >= 60 ? 'var(--hijau)' : rp_.skor >= 40 ? 'var(--kuning)' : 'var(--merah)';
   var html = kepala('Rapor', 'Evaluasi ringan, bukan untuk menyalahkan diri') + navPeriode(p);
   html += '<div class="kartu"><div class="skor"><div class="angka" style="background:conic-gradient('+warna+' '+rp_.skor*3.6+'deg, var(--krem) 0);"><div style="background:#fff;width:82px;height:82px;border-radius:50%;display:grid;place-items:center">'+rp_.skor+'</div></div>'
-    + '<div style="flex:1"><div class="kecil">Skor Ayem</div><b style="font-size:18px">'+rp_.label+'</b></div><img src="'+IMG[jago]+'" alt=""></div>'
+    + '<div style="flex:1"><div class="kecil">Skor Ayem</div><b style="font-size:18px">'+rp_.label+'</b></div><img class="jg jg-'+jago+'" src="'+IMG[jago]+'" alt=""></div>'
     + '<div class="pesan">'+PESAN_SKOR[rp_.label]+'</div>';
   var bag = [['Rajin catat', rp_.bagian.catat, teksCatat(rp_, p)],
     ['Amplop tidak jebol', rp_.bagian.amplop, r.amplop.filter(function(a){return a.status==='Jebol';}).length+' amplop jebol'],
@@ -1278,10 +1298,35 @@ function simpanPengaturan(){
   S.layar = 'beranda'; simpan(ops, 'Pengaturan disimpan');
 }
 
+/* ---------- Jago Ayem bergerak ---------- */
+var KATA_JAGO = {
+  senang:['Sip, dompet aman.','Ayem tenan hari ini.','Lanjutkan, pelan tapi pasti.'],
+  mikir:['Hmm, ini butuh atau pengin?','Tahan sebentar, pikir dulu.','Sisanya diirit dulu, ya.'],
+  kaget:['Waduh. Tenang, besok dirapikan.','Rem dulu, ya.','Tidak apa-apa, yang penting dicatat.'],
+  menunjuk:['Sudah gajian? Catat dulu, yuk.','Mulai dari satu catatan dulu.'],
+  normal:['Halo, saya Jago Ayem.','Atur duit, hidup lebih ayem.']};
+/* Jago kecil di pesan "Tercatat". Hapus dan ubah pengaturan tidak memakai Jago. */
+function jagoPil(ops){
+  var o = ops[0], m = '';
+  if (!o || o.op !== 'simpan') return '';
+  if (o.tabel === 'TRANSAKSI') m = o.baris.Jenis === 'Keluar' && !o.baris.Ref_Tipe ? JAGO_HARI[R().hari.status] : 'senang';
+  else if (o.tabel === 'KARANTINA') m = o.baris.Status === 'Batal' ? 'senang' : 'mikir';
+  return m ? '<img class="jg jg-'+m+'" src="'+IMG[m]+'" alt="">' : '';
+}
+$('isi').addEventListener('click', function(e){
+  var g = e.target;
+  if (!g.classList || !g.classList.contains('jg') || g.classList.contains('jg-jalan')) return;
+  var m = (g.className.match(/jg-(senang|mikir|kaget|menunjuk|normal)/) || [])[1] || 'normal', k = KATA_JAGO[m];
+  g.classList.remove('jg-colek'); void g.offsetWidth; g.classList.add('jg-colek');
+  if (S.antre || S.gagal.length) return; /* jangan menutupi pesan simpan */
+  jagoPil.n = (jagoPil.n || 0) + 1; pil(k[jagoPil.n % k.length], 2200);
+});
+$('isi').addEventListener('animationend', function(e){ if (e.animationName === 'jgColek') e.target.classList.remove('jg-colek'); });
+
 /* ---------- Mulai ---------- */
 (function(){
   var k = LS.getItem('da_kode');
-  if (k){ $('isi').innerHTML = '<div class="login"><img class="jago" src="'+IMG.normal+'" alt=""><p>Membuka dompet...</p></div>'; masuk(k); }
+  if (k){ $('isi').innerHTML = '<div class="login"><img class="jago jg jg-jalan" src="'+IMG.normal+'" alt=""><p>Membuka dompet...</p></div>'; masuk(k); }
   else layarMasuk();
 })();
 </script>
