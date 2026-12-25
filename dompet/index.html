@@ -113,18 +113,26 @@ input.nom{font-size:28px;font-weight:700;padding:10px 12px}
 .jg-kaget{animation:jgKaget .7s ease-out .15s 1,jgAyun 6s ease-in-out 1.5s infinite}
 .jg-menunjuk{animation:jgTunjuk .8s ease-in-out .15s 3,jgTunjuk 5s ease-in-out 3.2s infinite}
 .jg-normal{animation:jgAyun 4s ease-in-out .3s infinite}
-.jg-jalan{animation:jgJalan 2.8s linear infinite}
+.jg-tunggu{animation:jgTunggu 1.5s ease-in-out infinite}
 .jg.jg-colek{animation:jgColek .6s ease-in-out 1}
 @keyframes jgLompat{0%,100%{transform:none}18%{transform:scale(1.07,.9)}50%{transform:translateY(-11%) scale(.97,1.04)}82%{transform:scale(1.05,.94)}}
 @keyframes jgAyun{0%,70%,100%{transform:none}78%{transform:rotate(-4deg)}86%{transform:rotate(4deg)}93%{transform:rotate(-2deg)}}
 @keyframes jgMikir{0%,100%{transform:none}30%,55%{transform:rotate(-8deg)}80%{transform:rotate(4deg)}}
 @keyframes jgKaget{0%{transform:none}15%{transform:translateY(-10%) scale(1.06)}30%{transform:translateX(-4%) rotate(-3deg)}45%{transform:translateX(4%) rotate(3deg)}60%{transform:translateX(-3%) rotate(-2deg)}75%{transform:translateX(2%) rotate(1deg)}100%{transform:none}}
 @keyframes jgTunjuk{0%,60%,100%{transform:none}80%{transform:translateX(6%) rotate(3deg)}}
-@keyframes jgJalan{0%{transform:translateX(-26%) rotate(-5deg)}8%{transform:translate(-17%,-4%) rotate(5deg)}16%{transform:translateX(-9%) rotate(-5deg)}24%{transform:translate(0,-4%) rotate(5deg)}32%{transform:translateX(9%) rotate(-5deg)}40%{transform:translate(17%,-4%) rotate(5deg)}47%{transform:translateX(26%)}50%{transform:translateX(26%) scaleX(-1)}58%{transform:translate(17%,-4%) scaleX(-1) rotate(5deg)}66%{transform:translateX(9%) scaleX(-1) rotate(-5deg)}74%{transform:translate(0,-4%) scaleX(-1) rotate(5deg)}82%{transform:translateX(-9%) scaleX(-1) rotate(-5deg)}90%{transform:translate(-17%,-4%) scaleX(-1) rotate(5deg)}97%{transform:translateX(-26%) scaleX(-1)}100%{transform:translateX(-26%)}}
+@keyframes jgTunggu{0%,100%{transform:none}50%{transform:scale(1.035,.95)}}
+.buka{position:relative;width:190px;height:174px;margin:12px auto 10px;overflow:hidden}
+.buka svg{position:absolute;left:0;top:0;width:190px;height:178px}
+.login .buka img{position:absolute;left:33px;top:14px;width:124px;height:124px;margin:0;animation:bkMuncul .7s cubic-bezier(.3,1.4,.5,1) both,bkIntip 2.6s ease-in-out .9s infinite}
+.buka .koin{animation:bkKoin 2.6s ease-out infinite both;transform-box:fill-box;transform-origin:center}
+.buka .koin.k2{animation-delay:.45s}.buka .koin.k3{animation-delay:.9s}
+@keyframes bkMuncul{0%{transform:translateY(74%)}100%{transform:none}}
+@keyframes bkIntip{0%,100%{transform:none}50%{transform:translateY(9%)}}
+@keyframes bkKoin{0%{transform:translateY(62px) scale(.5);opacity:0}20%{opacity:1}55%{transform:none;opacity:1}85%,100%{transform:translateY(12px);opacity:0}}
 @keyframes jgColek{0%,100%{transform:none}20%{transform:scale(1.12,.85)}50%{transform:translateY(-12%) rotate(-7deg)}75%{transform:rotate(6deg)}}
 .pil img{width:30px;height:30px;border-radius:50%;background:var(--krem);vertical-align:middle;margin:-3px 8px -3px -9px}
 .diam .jg{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.jg,.jg.jg-colek{animation:none}}
+@media (prefers-reduced-motion:reduce){.jg,.jg.jg-colek,.login .buka img,.buka .koin{animation:none}}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2 div{background:var(--krem);border-radius:12px;padding:9px 11px}.grid2 b{display:block;font-size:16px}
 .tagline{text-align:center;margin:20px 0 4px;font-weight:700;font-size:15px}.tagline span{color:var(--oranye)}
@@ -507,7 +515,7 @@ function masuk(kode){
   var diketik = !kode;
   kode = kode || $('kode').value;
   if (!kode) return;
-  var b = $('btnMasuk'); if (b){ b.disabled = true; b.textContent = 'Membuka dompet...'; var j = document.querySelector('.login .jago'); if (j) j.className = 'jago jg jg-jalan'; }
+  var b = $('btnMasuk'); if (b){ b.disabled = true; b.textContent = 'Membuka dompet...'; var j = document.querySelector('.login .jago'); if (j) j.className = 'jago jg jg-tunggu'; }
   google.script.run.withSuccessHandler(function(h){
     S.kode = h.kode; S.data = h.data; S.terakhirMuat = Date.now(); S.hp = h.hp || null; S.tg = h.tg || '';
     LS.setItem('da_kode', h.kode);
@@ -1299,6 +1307,15 @@ function simpanPengaturan(){
 }
 
 /* ---------- Jago Ayem bergerak ---------- */
+/* Layar tunggu: Jago muncul dari dalam dompet */
+function layarBuka(){
+  var koin = function(k, x, y){ return '<g class="koin '+k+'"><circle cx="'+x+'" cy="'+y+'" r="9" fill="#F6B93B"/><circle cx="'+x+'" cy="'+y+'" r="5.5" fill="none" stroke="#D9731A" stroke-width="1.6"/></g>'; };
+  $('isi').innerHTML = '<div class="login"><div class="buka">'
+    + '<svg viewBox="0 0 190 178" aria-hidden="true"><rect x="22" y="92" width="146" height="66" rx="14" fill="#5A3A22"/>'+koin('k1',24,44)+koin('k2',168,34)+koin('k3',160,72)+'</svg>'
+    + '<img src="'+IMG.normal+'" alt="">'
+    + '<svg viewBox="0 0 190 178" aria-hidden="true"><path d="M16 106q0-6 6-6h146q6 0 6 6v52q0 16-16 16H32q-16 0-16-16z" fill="#8A5A33"/><path d="M24 108h142v50q0 8-8 8H32q-8 0-8-8z" fill="none" stroke="#C99663" stroke-width="1.8" stroke-dasharray="5 4"/><path d="M174 124h-34q-12 0-12 12t12 12h34z" fill="#5A3A22"/><circle cx="143" cy="136" r="5" fill="#F6B93B"/></svg>'
+    + '</div><p>Membuka dompet...</p></div>';
+}
 var KATA_JAGO = {
   senang:['Sip, dompet aman.','Ayem tenan hari ini.','Lanjutkan, pelan tapi pasti.'],
   mikir:['Hmm, ini butuh atau pengin?','Tahan sebentar, pikir dulu.','Sisanya diirit dulu, ya.'],
@@ -1315,7 +1332,7 @@ function jagoPil(ops){
 }
 $('isi').addEventListener('click', function(e){
   var g = e.target;
-  if (!g.classList || !g.classList.contains('jg') || g.classList.contains('jg-jalan')) return;
+  if (!g.classList || !g.classList.contains('jg') || g.classList.contains('jg-tunggu')) return;
   var m = (g.className.match(/jg-(senang|mikir|kaget|menunjuk|normal)/) || [])[1] || 'normal', k = KATA_JAGO[m];
   g.classList.remove('jg-colek'); void g.offsetWidth; g.classList.add('jg-colek');
   if (S.antre || S.gagal.length) return; /* jangan menutupi pesan simpan */
@@ -1326,7 +1343,7 @@ $('isi').addEventListener('animationend', function(e){ if (e.animationName === '
 /* ---------- Mulai ---------- */
 (function(){
   var k = LS.getItem('da_kode');
-  if (k){ $('isi').innerHTML = '<div class="login"><img class="jago jg jg-jalan" src="'+IMG.normal+'" alt=""><p>Membuka dompet...</p></div>'; masuk(k); }
+  if (k){ layarBuka(); masuk(k); }
   else layarMasuk();
 })();
 </script>
