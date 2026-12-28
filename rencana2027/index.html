@@ -482,7 +482,7 @@ L.ringkas=function(){
  h+='</div><p class="kecil" style="margin-top:12px">Atur duit, hidup lebih ayem. · @gagesugih</p></div>'+
  ngobrol('Keren, rencanamu sudah jadi! Sekarang unduh, lalu tempel di dinding warung biar ingat tiap hari.','senang')+'<button class="tombol" id="pdf">Unduh PDF rencana saya</button><button class="tombol dua" id="gb">Simpan jadi gambar</button><button class="tombol dua" id="ub">Ubah isian</button>'+
  '<p class="kecil" style="text-align:center;margin:10px 0 16px">Bisa juga langsung screenshot layar ini.</p>'+
- '<button class="tombol" id="lanjut" style="background:var(--arang)">Biar rencana ini jalan terus →</button>';
+ '<button class="tombol" id="lanjut" style="background:var(--arang)">Biar rencana ini jalan terus →</button><button class="tombol dua" id="ul2" style="margin-top:8px">Main lagi dari awal</button>';
  return h;
 };
 L.ringkas.pasang=function(){
@@ -490,6 +490,7 @@ L.ringkas.pasang=function(){
  $('#ub').onclick=function(){laci('<h2>Mau ubah yang mana?</h2><button class="tombol dua" data-l="b1">Babak 1 · Kalender</button><button class="tombol dua" data-l="hasil2">Babak 2 · Persen dompet</button><button class="tombol dua" data-l="b3">Babak 3 · Bingo</button>');
   document.querySelectorAll('.laci [data-l]').forEach(function(b){b.onclick=function(){tutupLaci();ke(b.getAttribute('data-l'));};});};
  $('#lanjut').onclick=function(){ke('promo');};
+ $('#ul2').onclick=function(){if(confirmBaru()){S=awalBaru();simpan();try{history.replaceState({l:'awal'},'');}catch(e){}tampil();window.scrollTo(0,0);}};
 };
 function muatGbr(src){return new Promise(function(ok){var i=new Image();i.onload=function(){ok(i);};i.onerror=function(){ok(null);};i.src=src;});}
 function bungkus(c,teks,maks){var kata=String(teks).split(' '),baris=[],skr='';kata.forEach(function(k){var coba=skr?skr+' '+k:k;if(c.measureText(coba).width>maks&&skr){baris.push(skr);skr=k;}else skr=coba;});if(skr)baris.push(skr);return baris;}
@@ -571,7 +572,7 @@ L.promo=function(){
  '<div class="kartu" style="text-align:center"><p class="kecil" style="margin:0">Tips keuangan harian, rumah tangga dan usaha kecil: ikuti <b>@gagesugih</b> di Instagram, TikTok, YouTube dan Facebook.</p></div>'+
  '<button class="tombol dua" id="rk">Kembali ke rencana saya</button><button class="tombol dua" id="ul">Main lagi dari awal</button>';
 };
-L.promo.pasang=function(){$('#rk').onclick=function(){ke('ringkas');};$('#ul').onclick=function(){if(confirmBaru()){S=awalBaru();simpan();tampil();window.scrollTo(0,0);}};};
+L.promo.pasang=function(){$('#rk').onclick=function(){ke('ringkas');};$('#ul').onclick=function(){if(confirmBaru()){S=awalBaru();simpan();try{history.replaceState({l:'awal'},'');}catch(e){}tampil();window.scrollTo(0,0);}};};
 
 /* ---------- layar MC ---------- */
 var mcKe=0,mcBuka=false;
