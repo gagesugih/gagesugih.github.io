@@ -39,7 +39,7 @@ p{margin:0 0 10px;line-height:1.5}
 label.f{display:block;font-size:13px;font-weight:500;margin:10px 0 5px}
 input.i,select.i,textarea.i{width:100%;border:1.5px solid var(--garis);border-radius:12px;padding:11px 12px;background:#fff;outline:none}
 input.i:focus,textarea.i:focus{border-color:var(--oranye)}
-.jago{display:block;margin:0 auto}
+.jago{display:block;margin:0 auto}.duet{display:flex;justify-content:center;align-items:center;gap:18px}.duet .jago{margin:0}
 .goyang{animation:goyang 2.4s ease-in-out infinite}
 @keyframes goyang{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
 .lompat{animation:lompat .6s ease 2}
@@ -198,7 +198,7 @@ function rp(n){var neg=n<0;n=Math.round(Math.abs(n));return (neg?'−':'')+'Rp'+
 function angka(s){return parseInt(String(s).replace(/[^\d]/g,''),10)||0;}
 function img(k,c,w){return '<img class="jago '+(c||'')+'" src="'+k+'.webp" alt="" width="'+(w||110)+'" height="'+(w||110)+'">';}
 function atas(no){
- var h='<div class="atas"><img src="logo.webp" alt="gagesugih"><div class="jd"><b>Rencana Keuangan 2027</b><small>Kopdar SUMU Wonosobo 2026</small></div></div>';
+ var h='<div class="atas"><img src="logo.webp" alt="gagesugih"><div class="jd"><b>Rencana Keuangan 2027</b><small>Kopdar SUMU Wonosobo 2026</small></div><img src="sumu.webp" alt="Serikat Usaha Muhammadiyah" style="width:40px;height:40px"></div>';
  if(no){h+='<div class="langkah">';for(var i=1;i<=5;i++)h+='<i class="'+(i<=no?'on':'')+'"></i>';h+='</div>';}
  return h;
 }
@@ -218,7 +218,7 @@ var L={};
 L.awal=function(){
  var lanjut=false;
  return atas()+
- '<div class="kartu" style="text-align:center">'+img('normal','goyang',120)+
+ '<div class="kartu" style="text-align:center"><div class="duet">'+img('normal','goyang',112)+'<img src="sumu.webp" alt="Logo Serikat Usaha Muhammadiyah" width="112" height="112"></div>'+
  '<h1>Main Rencana Keuangan 2027</h1><p class="kecil">Tiga babak, sekitar 45 menit. Pulang bawa rencana keuangan setahun yang sudah jadi.</p></div>'+
  '<div class="kartu"><div class="babak"><div class="n">1</div><div><b>Kalender 12 Bulan</b><span>Tandai bulan berat dan bulan ramai</span></div></div>'+
  '<div class="babak"><div class="n">2</div><div><b>Empat Dompet</b><span>Bagi uang mainan, lalu hadapi kartu kejadian</span></div></div>'+
@@ -414,7 +414,7 @@ function rayakan(){
 /* ---------- ringkasan ---------- */
 L.ringkas=function(){
  var bb=bulanBerat(),m=angka(S.masuk);
- var h=atas(5)+'<div class="kartu rk"><div style="display:flex;align-items:center;gap:10px">'+img('senang','',64)+'<div><span class="badge">Selesai!</span><h2 style="margin:6px 0 0">Rencana Keuangan 2027</h2><div class="kecil">'+esc(S.nama)+(S.usaha?' · '+esc(S.usaha):'')+'</div></div></div>';
+ var h=atas(5)+'<div class="kartu rk"><div style="display:flex;align-items:center;gap:10px">'+img('senang','',64)+'<img src="sumu.webp" alt="Logo Serikat Usaha Muhammadiyah" width="56" height="56"><div><span class="badge">Selesai!</span><h2 style="margin:6px 0 0">Rencana Keuangan 2027</h2><div class="kecil">'+esc(S.nama)+(S.usaha?' · '+esc(S.usaha):'')+'</div></div></div>';
  h+='<div class="sub">Bulan berat</div><div class="daftar">';
  bb.forEach(function(b){h+='<div class="r"><span>'+BULAN[b.i]+(b.cat?' · '+esc(b.cat):'')+'</span><b>'+rp(b.biaya)+'</b></div>';});
  h+='</div>';var sj=sisihJanuari();if(sj)h+='<div class="sorot" style="margin-top:6px">Mulai Januari sisihkan <b>'+rp(sj)+'/bulan</b></div>';
@@ -439,15 +439,15 @@ function muatGbr(src){return new Promise(function(ok){var i=new Image();i.onload
 function bungkus(c,teks,maks){var kata=String(teks).split(' '),baris=[],skr='';kata.forEach(function(k){var coba=skr?skr+' '+k:k;if(c.measureText(coba).width>maks&&skr){baris.push(skr);skr=k;}else skr=coba;});if(skr)baris.push(skr);return baris;}
 function buatGambar(jenis){
  var tb=$(jenis==='pdf'?'#pdf':'#gb'),lbl=tb.textContent;tb.disabled=true;tb.textContent='Sedang dibuat…';
- Promise.all([muatGbr('senang.webp'),muatGbr('logo.webp'),document.fonts?document.fonts.ready:Promise.resolve()]).then(function(g){
+ Promise.all([muatGbr('senang.webp'),muatGbr('logo.webp'),muatGbr('sumu.webp'),document.fonts?document.fonts.ready:Promise.resolve()]).then(function(g){
   var W=1080,P=70,F='Poppins, system-ui, sans-serif';
   var c=document.createElement('canvas'),x=c.getContext('2d');
   var bb=bulanBerat(),m=angka(S.masuk),tg=[];TARGET.forEach(function(t,i){if(S.bingo[i])tg.push({t:t,b:S.bingo[i]});});
   function gambar(nyata){var y=P;
    if(nyata){x.fillStyle='#FFF3E3';x.fillRect(0,0,W,c.height);x.fillStyle='#fff';rr(x,40,40,W-80,c.height-80,40);x.fill();}
-   if(nyata&&g[0])x.drawImage(g[0],W-P-170,y,170,170);
+   if(nyata&&g[0])x.drawImage(g[0],W-P-320,y,160,160);if(nyata&&g[2])x.drawImage(g[2],W-P-150,y+5,150,150);
    x.fillStyle='#D9731A';x.font='600 30px '+F;if(nyata)x.fillText('RENCANA KEUANGAN 2027',P+20,y+50);
-   x.fillStyle='#2B2B2B';x.font='700 58px '+F;var nm=bungkus(x,S.nama||'Saya',W-P*2-220);nm.forEach(function(l,i){if(nyata)x.fillText(l,P+20,y+120+i*64);});y+=120+(nm.length-1)*64;
+   x.fillStyle='#2B2B2B';x.font='700 58px '+F;var nm=bungkus(x,S.nama||'Saya',W-P*2-370);nm.forEach(function(l,i){if(nyata)x.fillText(l,P+20,y+120+i*64);});y+=120+(nm.length-1)*64;
    x.font='400 30px '+F;x.fillStyle='#7A7068';if(nyata&&S.usaha)x.fillText(S.usaha,P+20,y+48);y=Math.max(y+70,P+200);
    function sub(t){y+=40;x.fillStyle='#D9731A';x.font='700 28px '+F;if(nyata)x.fillText(t,P+20,y);y+=18;}
    function baris(kiri,kanan,kecil){x.font='500 32px '+F;x.fillStyle='#2B2B2B';var ls=bungkus(x,kiri,W-P*2-40-(kanan?300:0));ls.forEach(function(l,i){if(nyata)x.fillText(l,P+20,y+44+i*42);});
