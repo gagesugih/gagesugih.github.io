@@ -211,9 +211,20 @@ function atas(no){
  if(no){h+='<div class="langkah">';for(var i=1;i<=5;i++)h+='<i class="'+(i<=no?'on':'')+'"></i>';h+='</div>';}
  return h;
 }
-function ke(l){S.layar=l;simpan();tampil();window.scrollTo(0,0);}
-function tutupLaci(){$('#lapis').innerHTML='';}
-function laci(h){$('#lapis').innerHTML='<div class="lapis" id="lp"><div class="laci"><button class="tutup" id="tt" aria-label="Tutup">×</button>'+h+'</div></div>';
+function ke(l,dariBack){var lama=S.layar;S.layar=l;simpan();
+ if(!dariBack&&!MC){try{if(l!==lama)history.pushState({l:l},'');else history.replaceState({l:l},'');}catch(e){}}
+ tampil();window.scrollTo(0,0);}
+function pesanKecil(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2B2B2B;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;z-index:50;max-width:90%;text-align:center';document.body.appendChild(d);setTimeout(function(){d.remove();},2600);}
+window.addEventListener('popstate',function(e){
+ if($('#lapis').innerHTML){$('#lapis').innerHTML='';return;}
+ var b=document.querySelector('.besar');if(b){b.remove();try{history.pushState({l:S.layar},'');}catch(x){}return;}
+ var tujuan=e.state&&e.state.l;
+ if(!tujuan){return;}
+ if(tujuan===S.layar){return;}
+ if(tujuan==='b2'&&(S.layar==='kartu'||S.layar==='hasil2')&&S.saldo){try{history.pushState({l:S.layar},'');}catch(x){}pesanKecil('Kartu kejadian sudah jalan. Lanjutkan dulu ya, pembagian dompet sudah dikunci.');return;}
+ ke(tujuan,true);});
+function tutupLaci(){$('#lapis').innerHTML='';try{if(history.state&&history.state.laci)history.replaceState({l:S.layar},'');}catch(e){}}
+function laci(h){if(!MC){try{if(!(history.state&&history.state.laci))history.pushState({l:S.layar,laci:1},'');}catch(e){}}$('#lapis').innerHTML='<div class="lapis" id="lp"><div class="laci"><button class="tutup" id="tt" aria-label="Tutup">×</button>'+h+'</div></div>';
  $('#tt').onclick=tutupLaci;$('#lp').onclick=function(e){if(e.target.id==='lp')tutupLaci();};}
 function sapa(){return S.nama?esc(S.nama.split(' ')[0]):'kamu';}
 var AC=null;
@@ -583,6 +594,7 @@ function tampil(){
  $('#app').innerHTML=L[l]();L[l].pasang();var sr=$('#sr0');if(sr)sr.onclick=function(){S.bisu=!S.bisu;simpan();sr.textContent=S.bisu?'🔇':'🔊';if(!S.bisu)bunyi('ketuk');};
 }
 var MC=/[?&]mc\b/.test(location.search);
+try{if(!MC)history.replaceState({l:S.layar},'');}catch(e){}
 tampil();
 })();
 </script>
