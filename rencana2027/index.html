@@ -389,11 +389,13 @@ function bukaBulan(i){
  laci('<h2>'+BULAN[i]+' 2027</h2>'+(PETUNJUK[i]?'<p class="kecil">Biasanya: '+PETUNJUK[i].replace('*',' (perkiraan)')+'</p>':'')+
  '<div class="saklar"><button class="m'+(b.berat?' on':'')+'" id="sb">💸 Berat</button><button class="h'+(b.ramai?' on':'')+'" id="sr">📈 Ramai</button></div>'+
  '<div id="kb" style="'+(b.berat?'':'display:none')+'"><label class="f" for="by">Perkiraan biaya tambahan bulan ini</label><input class="i" id="by" inputmode="numeric" placeholder="Misal: 3.000.000" value="'+(b.biaya?b.biaya.toLocaleString('id-ID'):'')+'"></div>'+
- '<label class="f" for="ct">Karena apa? (singkat)</label><input class="i" id="ct" maxlength="22" placeholder="Misal: THR karyawan" value="'+esc(b.cat||'')+'">'+
+ '<div id="kc" style="'+(b.berat||b.ramai?'':'display:none')+'"><label class="f" for="ct">Karena apa? (singkat)</label><input class="i" id="ct" maxlength="22" placeholder="'+(b.berat?'Misal: THR karyawan':'Misal: musim hajatan')+'" value="'+esc(b.cat||'')+'"></div>'+
+ '<p class="kecil" id="kp" style="'+(b.berat||b.ramai?'display:none':'')+'">Pilih Berat atau Ramai dulu. Kalau bulan ini biasa saja, ketuk tombol di bawah.</p>'+
  '<div style="height:14px"></div><button class="tombol" id="sv">Simpan</button><button class="tombol dua" id="hp">Bulan biasa saja</button>');
  var st={berat:!!b.berat,ramai:!!b.ramai};
- $('#sb').onclick=function(){st.berat=!st.berat;this.classList.toggle('on',st.berat);$('#kb').style.display=st.berat?'':'none';if(st.berat)$('#by').focus();};
- $('#sr').onclick=function(){st.ramai=!st.ramai;this.classList.toggle('on',st.ramai);};
+ function atur(){var ada=st.berat||st.ramai;$('#kc').style.display=ada?'':'none';$('#kp').style.display=ada?'none':'';$('#ct').placeholder=st.berat?'Misal: THR karyawan':'Misal: musim hajatan';}
+ $('#sb').onclick=function(){st.berat=!st.berat;this.classList.toggle('on',st.berat);$('#kb').style.display=st.berat?'':'none';atur();if(st.berat)$('#by').focus();};
+ $('#sr').onclick=function(){st.ramai=!st.ramai;this.classList.toggle('on',st.ramai);atur();};
  $('#by').oninput=function(){var n=angka(this.value);this.value=n?n.toLocaleString('id-ID'):'';};
  $('#sv').onclick=function(){
   if(!st.berat&&!st.ramai){delete S.bulan[i];}else S.bulan[i]={berat:st.berat,ramai:st.ramai,biaya:st.berat?angka($('#by').value):0,cat:$('#ct').value.trim()};
