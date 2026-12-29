@@ -433,7 +433,7 @@ function terapkan(k){
  var nm=DOMPET.filter(function(x){return x.k===d;})[0].n;
  if(n>0){sal[d]+=n;r.bunyi='koin';r.teks=acak(['Alhamdulillah! ','Rezeki nomplok! '])+'Dompet '+nm+' bertambah '+rp(n)+'. Jangan langsung dibelikan HP baru, ya.';return r;}
  var butuh=-n;
- if(sal[d]>=butuh){sal[d]-=butuh;r.bunyi='aman';if(d==='impian'){S.impianOk=true;r.teks='Impian tercapai! Anak-anak senang, dompet tetap tenang. Sisa '+rp(sal[d])+'.';}else r.teks=acak(['Aman jaya! ','Lolos! ','Tenang, aman. '])+'Dompet '+nm+' kuat menahan. Sisa '+rp(sal[d])+'.';return r;}
+ if(sal[d]>=butuh){sal[d]-=butuh;r.bunyi='aman';if(d==='impian'){S.impianOk=true;r.teks='Impian tercapai! Hati senang, dompet tetap tenang. Sisa '+rp(sal[d])+'.';}else r.teks=acak(['Aman jaya! ','Lolos! ','Tenang, aman. '])+'Dompet '+nm+' kuat menahan. Sisa '+rp(sal[d])+'.';return r;}
  if(d==='impian'){r.jago='mikir';r.kelas='waspada';r.bunyi='waduh';r.teks='Dompet impian belum cukup ('+rp(sal[d])+'). Impiannya ditunda dulu. Tidak apa-apa, yang penting tidak ngutang untuk impian.';return r;}
  var kurang=butuh-sal[d];var ambil=sal[d];sal[d]=0;
  var teks='Dompet '+nm+' cuma ada '+rp(ambil)+', kurang '+rp(kurang)+'. ';
@@ -477,14 +477,14 @@ L.hasil2=function(){
  var gl=gelar();var h=atas(3)+'<span class="badge">Babak 2 · Hasil</span><div style="height:10px"></div>'+
  '<div class="gelar"><small>GELAR KAMU</small><b>'+gl.e+' '+gl.n+'</b><span>'+gl.d+'</span>'+(ACARA?'<br><span style="font-weight:600;color:var(--arang)">Tunjukkan ke teman semeja!</span>':'')+'</div>'+skorHtml()+
  '<div class="hasil '+kelas+'">'+img(u?'kaget':'senang',u?'getar':'lompat',72)+'<div><b>'+judul+'</b><br>'+pesan+'</div></div>'+
+ '<div class="kartu"><h3>Lencana kamu</h3>'+lencanaHtml()+'<div style="height:12px"></div><button class="tombol dua" id="ulang2">🎲 Main kartu lagi, kalahkan rekormu</button><button class="tombol dua" id="tantang">Tantang teman lewat WhatsApp</button></div>'+
  '<div class="kartu"><h3>Sekarang versi sungguhan</h3><p class="kecil">Pakai pembagianmu tadi untuk 2027. Ubah persennya kalau perlu, lalu isi perkiraan uang masuk per bulan.</p>'+
  '<label class="f" for="ms">Perkiraan uang masuk per bulan (boleh kira-kira)</label><input class="i" id="ms" inputmode="numeric" placeholder="Misal: 6.000.000" value="'+(S.masuk?angka(S.masuk).toLocaleString('id-ID'):'')+'"><div style="height:8px"></div>';
  DOMPET.forEach(function(d){h+='<div class="persen"><span style="font-size:20px">'+d.e+'</span><div class="nm">'+d.n+'<small id="r-'+d.k+'"></small></div><button data-k="'+d.k+'" data-a="-5">−</button><b id="p-'+d.k+'">'+S.persen[d.k]+'%</b><button data-k="'+d.k+'" data-a="5">+</button></div>';});
  h+='<div class="sorot" id="tp" style="margin-top:8px"></div>';
  var sj=sisihJanuari();
  if(sj)h+='<p class="kecil" style="margin-top:10px">Ingat Babak 1: mulai Januari perlu sisihkan sekitar <b>'+rp(sj)+' per bulan</b> untuk bulan berat. Ambil dari dompet Rumah atau Impian.</p>';
- h+='</div><button class="tombol" id="lanjut">Lanjut ke Babak 3</button>'+
- '<div class="kartu" style="margin-top:12px"><h3>Lencana kamu</h3>'+lencanaHtml()+'<div style="height:12px"></div><button class="tombol dua" id="ulang2">🎲 Main kartu lagi, kalahkan rekormu</button><button class="tombol dua" id="tantang">Tantang teman lewat WhatsApp</button></div>';
+ h+='</div><button class="tombol" id="lanjut">Lanjut ke Babak 3</button>';
  return h;
 };
 function hitungPersen(){var m=angka($('#ms').value),t=0;
