@@ -376,7 +376,7 @@ function b1Grid(){
  '<div class="kal">';
  for(var i=0;i<12;i++){var b=S.bulan[i]||{};var c=(b.berat?' berat':'')+(b.ramai?' ramai':'');
   h+='<button class="bln'+c+'" data-b="'+i+'"><b>'+BLN[i]+'</b><small>'+(b.cat&&(b.berat||b.ramai)?esc(b.cat):'&nbsp;')+'</small><div class="tanda">'+(b.berat?'<em class="m">berat</em>':'')+(b.ramai?'<em class="h">ramai</em>':'')+'</div></button>';}
- h+='</div><p class="kecil" style="margin:8px 2px 12px">Ketuk bulannya untuk lihat hari besar di bulan itu.</p>';
+ h+='</div><p class="kecil" style="margin:8px 2px 12px">'+(reg?'Ketuk bulannya kalau mau mengubah.':'Ketuk bulannya untuk lihat hari besar di bulan itu.')+'</p>';
  var bb=bulanBerat(),ada=Object.keys(S.bulan).length;
  if(!bb.length&&ada){var rm0=[];for(var q=0;q<12;q++)if(S.bulan[q]&&S.bulan[q].ramai)rm0.push(BULAN[q]);
   h+='<div class="kartu"><h3>Bulan ramai kamu</h3><p class="kecil">'+rm0.join(', ')+'. Di bulan itu sisihkan lebih banyak. Kalau ada bulan yang pengeluarannya besar, tandai juga sebagai berat.</p></div>';}
@@ -444,8 +444,8 @@ function b1Langkah(){
  return h;
 }
 function majuBulan(teks){
- var koinLama=koinKal();S.blnKe++;S.maxKe=Math.max(S.maxKe||0,S.blnKe);beratTerbuka=null;simpan();
- var dapat=koinKal()-koinLama;if(dapat>0)koinNaik('+'+dapat+' 🪙');
+ var bk=S.bulan[S.blnKe],dapat=10+(bk&&bk.berat&&bk.biaya?5:0)+(bk&&bk.cat?5:0);S.blnKe++;S.maxKe=Math.max(S.maxKe||0,S.blnKe);beratTerbuka=null;simpan();
+ koinNaik('+'+dapat+' 🪙');
  if(S.blnKe>=12){bunyi('bingo');konfeti(70);reaksi={p:'senang',t:'12 bulan beres! Kamu dapat '+koinKal()+' koin. Cek lagi kalendermu, lalu lanjut ke Babak 2.'};}
  else{bunyi(teks==='berat'?'waduh':'koin');}
  try{history.pushState({l:'b1',k:S.blnKe},'');}catch(e){}
