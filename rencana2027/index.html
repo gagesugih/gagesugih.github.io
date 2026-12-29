@@ -62,6 +62,16 @@ input.i:focus,textarea.i:focus{border-color:var(--oranye)}
 .bln.ramai{box-shadow:inset 0 0 0 2px var(--hijau);background:#F4FBF6}
 .bln.berat.ramai{box-shadow:inset 0 0 0 2px var(--kuning);background:#FFFAEE}
 em.m{background:#F9DDD8;color:var(--merah)}em.h{background:#DDF3E5;color:var(--hijau)}
+.titik{display:flex;gap:4px;margin:10px 0 4px}.titik i{flex:1;height:8px;border-radius:99px;background:#EBDCC8}.titik i.m{background:var(--merah)}.titik i.h{background:var(--hijau)}.titik i.mh{background:var(--kuning)}.titik i.b{background:#BFB3A5}.titik i.ini{background:var(--oranye);animation:goyang 1s infinite}
+.koinbar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--abu);margin-bottom:6px}.koinbar b{color:var(--oranye2);font-size:15px}
+.bulanbesar{text-align:center;padding:18px 14px;animation:muncul .3s ease}.bulanbesar .nm{font-size:34px;font-weight:700;line-height:1.1}.bulanbesar .ptj{display:inline-block;margin-top:8px;background:var(--krem2);border-radius:99px;padding:3px 12px;font-size:12.5px;color:var(--abu)}
+.pilih3{display:grid;gap:10px;margin-top:12px}.pilih3 button{border:0;border-radius:16px;padding:16px 14px;font-size:17px;font-weight:700;display:flex;align-items:center;gap:12px;text-align:left;box-shadow:0 3px 0 rgba(0,0,0,.08)}.pilih3 button small{display:block;font-size:12px;font-weight:400;opacity:.85}.pilih3 button span.e{font-size:28px}
+.pilih3 .pb{background:var(--merah);color:#fff}.pilih3 .pr{background:var(--hijau);color:#fff}.pilih3 .pn{background:#fff;color:var(--arang);box-shadow:inset 0 0 0 1.5px var(--garis)}
+.pilih3 button.dulu{outline:3px solid var(--oranye);outline-offset:2px}.pilih3 button:active{transform:translateY(2px);box-shadow:none}
+.chip{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.chip button{border:0;border-radius:99px;padding:8px 12px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--garis);font-weight:600;font-size:13px}.chip button.on{background:var(--merah);color:#fff;box-shadow:none}
+.tautan{background:none;border:0;color:var(--oranye2);font-weight:600;font-size:13.5px;padding:10px 4px;text-decoration:underline}
+.koinnaik{position:fixed;left:50%;top:40%;transform:translateX(-50%);font-size:26px;font-weight:800;color:var(--oranye2);z-index:60;pointer-events:none;animation:koinnaik .9s ease forwards;text-shadow:0 2px 0 #fff}
+@keyframes koinnaik{from{opacity:0;transform:translate(-50%,20px) scale(.8)}30%{opacity:1}to{opacity:0;transform:translate(-50%,-60px) scale(1.15)}}
 .saklar{display:flex;gap:8px;margin:6px 0 4px}
 .saklar button{flex:1;border:0;border-radius:12px;padding:12px 6px;font-weight:600;background:#fff;box-shadow:inset 0 0 0 1.5px var(--garis);font-size:13.5px}
 .saklar button.on.m{background:var(--merah);color:#fff;box-shadow:none}
@@ -235,7 +245,7 @@ var GARIS=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 
 var ACARA=/[?&]acara\b/.test(location.search);
 var S;
-function awalBaru(){return {acara:ACARA,bisu:false,impianOk:false,layar:'awal',nama:'',usaha:'',bulan:{},bagi:{usaha:0,rumah:0,darurat:0,impian:0},kartuKe:0,dibuka:false,saldo:null,utang:0,catat:[],masuk:'',persen:null,bingo:{},bingoDilihat:false};}
+function awalBaru(){return {acara:ACARA,bisu:false,impianOk:false,layar:'awal',nama:'',usaha:'',bulan:{},blnKe:0,bagi:{usaha:0,rumah:0,darurat:0,impian:0},kartuKe:0,dibuka:false,saldo:null,utang:0,catat:[],masuk:'',persen:null,bingo:{},bingoDilihat:false};}
 try{S=JSON.parse(localStorage.getItem(KUNCI))||awalBaru();}catch(e){S=awalBaru();}
 if(ACARA&&!S.acara){S.acara=true;S.dek=null;}ACARA=!!S.acara;
 var KUNCI_ST='rencana2027-statistik';var ST;
@@ -264,6 +274,7 @@ window.addEventListener('popstate',function(e){
  var b=document.querySelector('.besar');if(b){b.remove();try{history.pushState({l:S.layar},'');}catch(x){}return;}
  var tujuan=e.state&&e.state.l;
  if(!tujuan){return;}
+ if(tujuan==='b1'&&S.layar==='b1'&&!S.acara){var kk=e.state.k!=null?e.state.k:(S.blnKe>=12?12:0);if(kk!==S.blnKe){S.blnKe=kk;beratTerbuka=null;simpan();tampil();window.scrollTo(0,0);}return;}
  if(tujuan===S.layar){return;}
  if(tujuan==='b2'&&(S.layar==='kartu'||S.layar==='hasil2')&&S.saldo){try{history.pushState({l:S.layar},'');}catch(x){}pesanKecil('Kartu kejadian sudah jalan. Lanjutkan dulu ya, pembagian dompet sudah dikunci.');return;}
  ke(tujuan,true);});
@@ -358,9 +369,10 @@ L.awal.pasang=function(){
 function confirmBaru(){return window.confirm('Mulai main lagi dari awal? Isian babak tadi dihapus, tapi rekor dan lencanamu tetap tersimpan.');}
 
 /* ---------- babak 1 ---------- */
-L.b1=function(){
- var h=atas(1)+'<span class="badge">Babak 1 dari 3</span><h2 style="margin-top:8px">Kalender 12 Bulan</h2>'+
- ngobrol(acak(['Bulan mana yang bikin dompet keringetan? Tandai dulu, biar nggak kaget.','Lebaran, anak sekolah, musim sepi... bulan mana yang paling bikin deg-degan?']),'mikir')+'<p class="kecil">Ketuk tiap bulan yang beda dari biasanya. Tandai <b style="color:var(--merah)">berat</b> kalau pengeluarannya besar, <b style="color:var(--hijau)">ramai</b> kalau dagangan laku keras. Boleh dua-duanya.</p>'+
+function b1Grid(){
+ var reg=!S.acara;
+ var h=atas(1)+'<span class="badge">Babak 1 dari 3</span><h2 style="margin-top:8px">'+(reg?'Kalender 2027 kamu':'Kalender 12 Bulan')+'</h2>'+(reg?'<div class="koinbar"><span>12 bulan sudah kamu tandai</span><b>🪙 '+koinKal()+' koin</b></div>':'')+
+ ngobrol(reg?'Mantap, kalendermu sudah jadi! Mau ubah satu bulan? Ketuk saja bulannya.':acak(['Bulan mana yang bikin dompet keringetan? Tandai dulu, biar nggak kaget.','Lebaran, anak sekolah, musim sepi... bulan mana yang paling bikin deg-degan?']),reg?'senang':'mikir')+(reg?'':'<p class="kecil">Ketuk tiap bulan yang beda dari biasanya. Tandai <b style="color:var(--merah)">berat</b> kalau pengeluarannya besar, <b style="color:var(--hijau)">ramai</b> kalau dagangan laku keras. Boleh dua-duanya.</p>')+
  '<div class="kal">';
  for(var i=0;i<12;i++){var b=S.bulan[i]||{};var c=(b.berat?' berat':'')+(b.ramai?' ramai':'');
   h+='<button class="bln'+c+'" data-b="'+i+'"><b>'+BLN[i]+'</b><small>'+(b.cat&&(b.berat||b.ramai)?esc(b.cat):'&nbsp;')+'</small><div class="tanda">'+(b.berat?'<em class="m">berat</em>':'')+(b.ramai?'<em class="h">ramai</em>':'')+'</div></button>';}
@@ -379,14 +391,81 @@ L.b1=function(){
   if(rm.length)h+='<p class="kecil" style="margin-top:10px">Bulan ramai kamu: '+rm.join(', ')+'. Di bulan itu sisihkan lebih banyak, untuk menutup bulan berat.</p>';
   h+='</div>';
  }
- h+='<button class="tombol" id="lanjut"'+(ada?'':' disabled')+'>Lanjut ke Babak 2</button>'+
- (ada?'':'<p class="kecil" style="text-align:center;margin-top:8px">Tandai minimal satu bulan dulu, berat atau ramai.</p>');
+ if(reg&&!ada)h+='<div class="kartu"><p class="kecil" style="margin:0">Semua bulanmu biasa saja. Asyik, tapi tetap siapkan dana darurat ya.</p></div>';
+ h+='<button class="tombol" id="lanjut"'+(ada||reg?'':' disabled')+'>Lanjut ke Babak 2</button>'+
+ (ada||reg?'':'<p class="kecil" style="text-align:center;margin-top:8px">Tandai minimal satu bulan dulu, berat atau ramai.</p>')+
+ (reg?'<button class="tombol dua" id="ulangkal">Isi ulang satu-satu dari Januari</button>':'');
  return h;
-};
-L.b1.pasang=function(){
+}
+function b1GridPasang(){
  document.querySelectorAll('.bln').forEach(function(el){el.onclick=function(){bukaBulan(+el.getAttribute('data-b'));};});
  $('#lanjut').onclick=function(){ke('b2');};
-};
+ var u=$('#ulangkal');if(u)u.onclick=function(){S.blnKe=0;simpan();try{history.pushState({l:'b1',k:0},'');}catch(e){}tampil();window.scrollTo(0,0);};
+}
+var KATA_BLN=[
+ ['Awal tahun. Stok ulang, bayar-bayar, pajak motor... dompetmu gimana?','mikir'],
+ ['Ramadan mulai. Takjil laris, tapi belanja dapur ikut naik.','menunjuk'],
+ ['Lebaran! THR, mudik, baju baru. Ini biasanya bulan paling seru sekaligus paling berat.','kaget'],
+ ['Habis Lebaran. Ada yang bilang pembeli sepi, ada yang malah ramai halalbihalal.','mikir'],
+ ['Iduladha. Ada rencana kurban atau pesanan katering?','menunjuk'],
+ ['Libur sekolah. Pembeli ramai, atau malah ikut liburan?','normal'],
+ ['Anak masuk sekolah. Seragam, buku, sepatu, uang pangkal datang bareng.','kaget'],
+ ['Agustusan! Lomba, panggung, hajatan kampung.','senang'],
+ ['September. Bulan tenang, cocok buat nabung. Atau ada kejutan?','normal'],
+ ['Musim hujan mulai. Atap bocor, motor masuk bengkel, pembeli malas keluar?','mikir'],
+ ['Musim nikahan. Kondangan beruntun, atau pesanan hajatan membludak?','menunjuk'],
+ ['Akhir tahun. Libur, Natal, tutup buku. Penutup yang manis atau bikin pusing?','senang']];
+function koinKal(){var n=Math.min(S.blnKe||0,12)*10;for(var i=0;i<12;i++){var b=S.bulan[i];if(b&&b.berat&&b.biaya)n+=5;if(b&&b.cat)n+=5;}return n;}
+function koinNaik(t){var d=document.createElement('div');d.className='koinnaik';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},950);}
+var beratTerbuka=null;
+function b1Langkah(){
+ var k=S.blnKe,b=S.bulan[k]||{},kt=KATA_BLN[k];
+ var h=atas(1)+'<span class="badge">Babak 1 dari 3 · Bulan '+(k+1)+' dari 12</span><div class="titik">';
+ for(var i=0;i<12;i++){var x=S.bulan[i],c=i===k?'ini':(i<k?(x?(x.berat&&x.ramai?'mh':x.berat?'m':'h'):'b'):'');h+='<i class="'+c+'"></i>';}
+ h+='</div><div class="koinbar"><span>Tandai tiap bulan, kumpulkan koin</span><b>🪙 '+koinKal()+'</b></div>';
+ h+=ngobrol(kt[0],kt[1]);
+ h+='<div class="kartu bulanbesar"><div class="kecil">2027</div><div class="nm">'+BULAN[k]+'</div>'+(PETUNJUK[k]?'<span class="ptj">Biasanya: '+PETUNJUK[k].replace('*',' (perkiraan)')+'</span>':'');
+ if(beratTerbuka===k){
+  var by=b.biaya||0;
+  h+='<div style="text-align:left;margin-top:14px"><b>💸 Kira-kira butuh tambahan berapa?</b><div class="chip">';
+  [500000,1000000,2000000,3000000,5000000].forEach(function(v){h+='<button data-v="'+v+'" class="'+(by===v?'on':'')+'">'+(v<1000000?v/1000+' rb':v/1000000+' jt')+'</button>';});
+  h+='</div><input class="i" id="by" inputmode="numeric" placeholder="Atau ketik sendiri, misal 2.500.000" value="'+(by?by.toLocaleString('id-ID'):'')+'">'+
+   '<label class="f" for="ct">Karena apa? (boleh kosong, +5 koin)</label><input class="i" id="ct" maxlength="22" placeholder="Misal: THR karyawan" value="'+esc(b.cat||'')+'">'+
+   '<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px"><input type="checkbox" id="jr"'+(b.ramai?' checked':'')+'> Bulan ini dagangan juga ramai</label>'+
+   '<div style="height:10px"></div><button class="tombol" id="okb">'+(k<11?'Lanjut ke '+BULAN[k+1]:'Selesai, lihat kalenderku')+'</button><button class="tautan" id="batalb">Bukan berat, pilih ulang</button></div>';
+ }else{
+  h+='<p class="kecil" style="margin:12px 0 0">Bulan ini gimana buat dompetmu?</p><div class="pilih3">'+
+   '<button class="pb'+(b.berat?' dulu':'')+'" id="pb"><span class="e">💸</span><span>Berat<small>Pengeluaran besar</small></span></button>'+
+   '<button class="pr'+(b.ramai&&!b.berat?' dulu':'')+'" id="pr"><span class="e">📈</span><span>Ramai<small>Dagangan laku keras</small></span></button>'+
+   '<button class="pn'+(S.bulan[k]==null&&k<(S.maxKe||0)?' dulu':'')+'" id="pn"><span class="e">😌</span><span>Biasa saja<small>Tidak ada yang beda</small></span></button></div>';
+ }
+ h+='</div>';
+ if(k>0&&beratTerbuka!==k)h+='<button class="tautan" id="mundur">← Kembali ke '+BULAN[k-1]+'</button>';
+ return h;
+}
+function majuBulan(teks){
+ var koinLama=koinKal();S.blnKe++;S.maxKe=Math.max(S.maxKe||0,S.blnKe);beratTerbuka=null;simpan();
+ var dapat=koinKal()-koinLama;if(dapat>0)koinNaik('+'+dapat+' 🪙');
+ if(S.blnKe>=12){bunyi('bingo');konfeti(70);reaksi={p:'senang',t:'12 bulan beres! Kamu dapat '+koinKal()+' koin. Cek lagi kalendermu, lalu lanjut ke Babak 2.'};}
+ else{bunyi(teks==='berat'?'waduh':'koin');}
+ try{history.pushState({l:'b1',k:S.blnKe},'');}catch(e){}
+ tampil();window.scrollTo(0,0);}
+function b1LangkahPasang(){
+ var k=S.blnKe;
+ if(beratTerbuka===k){
+  var by=$('#by');
+  document.querySelectorAll('.chip button').forEach(function(c){c.onclick=function(){by.value=(+c.getAttribute('data-v')).toLocaleString('id-ID');document.querySelectorAll('.chip button').forEach(function(z){z.classList.toggle('on',z===c);});bunyi('ketuk');};});
+  by.oninput=function(){var n=angka(this.value);this.value=n?n.toLocaleString('id-ID'):'';document.querySelectorAll('.chip button').forEach(function(z){z.classList.toggle('on',+z.getAttribute('data-v')===n);});};
+  $('#okb').onclick=function(){S.bulan[k]={berat:true,ramai:$('#jr').checked,biaya:angka(by.value),cat:$('#ct').value.trim()};majuBulan('berat');};
+  $('#batalb').onclick=function(){delete S.bulan[k];beratTerbuka=null;simpan();tampil();};
+  return;}
+ $('#pb').onclick=function(){beratTerbuka=k;var b=S.bulan[k]||{};S.bulan[k]={berat:true,ramai:!!b.ramai,biaya:b.biaya||0,cat:b.cat||''};simpan();bunyi('ketuk');tampil();};
+ $('#pr').onclick=function(){S.bulan[k]={berat:false,ramai:true,biaya:0,cat:''};majuBulan('ramai');};
+ $('#pn').onclick=function(){delete S.bulan[k];majuBulan('biasa');};
+ var m=$('#mundur');if(m)m.onclick=function(){S.blnKe=k-1;beratTerbuka=null;simpan();try{history.replaceState({l:'b1',k:k-1},'');}catch(e){}bunyi('ketuk');tampil();window.scrollTo(0,0);};
+}
+L.b1=function(){if(S.blnKe==null)S.blnKe=Object.keys(S.bulan||{}).length?12:0;return (S.acara||S.blnKe>=12)?b1Grid():b1Langkah();};
+L.b1.pasang=function(){(S.acara||S.blnKe>=12)?b1GridPasang():b1LangkahPasang();};
 function bukaBulan(i){
  var b=S.bulan[i]||{};
  laci('<h2>'+BULAN[i]+' 2027</h2>'+(PETUNJUK[i]?'<p class="kecil">Biasanya: '+PETUNJUK[i].replace('*',' (perkiraan)')+'</p>':'')+
