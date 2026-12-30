@@ -594,7 +594,7 @@ L.hasil2=function(){
   var t=0;DOMPET.forEach(function(d){t+=S.persen[d.k];});S.persen.usaha+=100-t;if(S.persen.usaha<0)S.persen.usaha=0;simpan();}
  var gl=gelar();var h=atas(3)+'<span class="badge">Babak 2 beres · tinggal 1 babak lagi</span><div style="height:10px"></div>'+
  '<div class="gelar"><small>GELAR KAMU</small><b>'+gl.e+' '+gl.n+'</b><span>'+gl.d+'</span>'+(ACARA?'<br><span style="font-weight:600;color:var(--arang)">Tunjukkan ke teman semeja!</span>':'')+'</div>'+skorHtml()+
- '<div class="sorot" style="margin:10px 0;text-align:center">⏳ <b>Belum selesai!</b> Masih ada Babak 3, Bingo Target. Kartu hasil untuk Story ada di akhir.</div>'+
+ '<div style="margin:12px 0;padding:12px 14px;text-align:center;background:#FFF3E3;border:2px dashed var(--oranye);border-radius:16px;font-size:14.5px">⏳ <b style="color:var(--oranye)">Belum selesai!</b> Gulir ke bawah: bagi uang sungguhanmu, lalu main <b>Babak 3, Bingo Target</b>. Kartu hasil untuk Story ada di akhir.</div>'+
  '<div class="hasil '+kelas+'">'+img(u?'kaget':'senang',u?'getar':'lompat',72)+'<div><b>'+judul+'</b><br>'+pesan+'</div></div>'+
  '<div class="kartu"><h3>Lencana kamu</h3>'+lencanaHtml()+'<div style="height:12px"></div><button class="tombol dua" id="ulang2">🎲 Main kartu lagi, kalahkan rekormu</button></div>'+
  '<div class="kartu"><h3>Sekarang versi sungguhan</h3><p class="kecil">Tulis perkiraan uang masuk per bulan. Jago langsung membaginya ke empat dompet, mirip pembagianmu tadi. Tambah atau kurangi kalau perlu.</p>'+
