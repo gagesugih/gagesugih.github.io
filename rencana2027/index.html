@@ -718,6 +718,7 @@ function buatPdf(c){
  var semua=parts.join(''),u=new Uint8Array(semua.length);for(var j=0;j<semua.length;j++)u[j]=semua.charCodeAt(j)&255;
  var bl=new Blob([u],{type:'application/pdf'});bl.pratinjau=hal.map(function(x){return x.u;});bl.jmlHal=hal.length;return bl;
 }
+function panggilan(){var k=String(S.nama||'').trim().split(/\s+/).filter(Boolean);if(!k.length)return 'Aku';var n=/^(bu|ibu|pak|bapak|mas|mbak|kak|bang|teh|a|dik)$/i.test(k[0])&&k[1]?k[0]+' '+k[1]:k[0];return n.length>18?n.slice(0,18):n;}
 function ikutiHtml(judul,isi){return '<div class="kartu" style="text-align:center"><h3 style="margin:0">'+judul+'</h3><p class="kecil" style="margin:6px 0 0">'+isi+'</p><div class="ikuti">'+SOSMED.map(function(m){return '<a href="'+m.u+'" target="_blank" rel="noopener"><span>'+m.e+'</span>'+m.n+'</a>';}).join('')+'</div></div>';}
 function gambarKartuHasil(x,g){
  var W=1080,H=1920,F='Poppins, system-ui, sans-serif';
@@ -727,7 +728,7 @@ function gambarKartuHasil(x,g){
  x.textAlign='center';
  if(g[1])x.drawImage(g[1],W/2-55,230,110,110);
  x.fillStyle='#D9731A';x.font='700 38px '+F;x.fillText('RENCANA KEUANGAN 2027',W/2,395);
- x.fillStyle='#2B2B2B';x.font='500 36px '+F;x.fillText((S.nama?S.nama.split(' ')[0]:'Aku')+' sudah main, hasilnya:',W/2,450);
+ x.fillStyle='#2B2B2B';x.font='500 36px '+F;x.fillText(panggilan()+' sudah main, hasilnya:',W/2,450);
  x.fillStyle='#fff';rr(x,90,490,W-180,640,48);x.fill();
  x.fillStyle='#7A7068';x.font='600 30px '+F;x.fillText('GELAR',W/2,560);
  x.font='92px '+F;x.fillText(gl.e,W/2,665);
