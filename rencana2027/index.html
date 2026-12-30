@@ -335,8 +335,22 @@ function gelar(){var u=S.utang||0;
  if(u<=1000000)return {e:'😅',n:'Hampir Selamat',d:'Bolong sedikit. Tambah dompet darurat, pasti lolos.'};
  return {e:'🔥',n:'Pejuang Tangguh',d:'Banyak bolongnya, tapi sekarang kamu tahu harus mulai dari mana.'};}
 
-function skor(){if(!S.saldo)return 0;var sisa=0;DOMPET.forEach(function(d){sisa+=Math.max(0,S.saldo[d.k]);});
- var a=Math.round(Math.min(1,sisa/UANG)*40),b=Math.max(0,40-Math.round((S.utang||0)/50000)),c=S.impianOk?20:0;return Math.max(0,Math.min(100,a+b+c));}
+function skorBagian(){var sisa=0;if(S.saldo)DOMPET.forEach(function(d){sisa+=Math.max(0,S.saldo[d.k]);});
+ return {sisa:sisa,a:S.saldo?Math.round(Math.min(1,sisa/UANG)*40):0,b:S.saldo?Math.max(0,40-Math.round((S.utang||0)/50000)):0,c:S.saldo&&S.impianOk?20:0};}
+function skor(){if(!S.saldo)return 0;var p=skorBagian();return Math.max(0,Math.min(100,p.a+p.b+p.c));}
+function artiSkor(){var p=skorBagian(),gl=gelar(),sk=S.skor!=null?S.skor:skor();
+ var G=[['🏆','Juragan Ayem','Tanpa utang dan impian tercapai.'],['🛡️','Dompet Tahan Banting','Tanpa utang, tapi impian belum tercapai.'],['😅','Hampir Selamat','Sempat ngutang, paling banyak Rp1.000.000.'],['🔥','Pejuang Tangguh','Utangnya lebih dari Rp1.000.000.']];
+ var h='<h2>Apa arti skorku?</h2><p class="kecil" style="margin:0 0 8px">Gelar dilihat dari utang dan impian. Skor dilihat dari sisa uang, utang dan impian. Jadi gelar sama, skornya bisa beda.</p>'+
+ '<div class="sub">Empat gelar</div><div class="daftar">';
+ G.forEach(function(g){var aku=g[1]===gl.n;h+='<div class="r"'+(aku?' style="background:#FFF3E3;border-radius:12px;padding-left:8px"':'')+'><span><b>'+g[0]+' '+g[1]+'</b>'+(aku?' <em style="color:var(--oranye);font-style:normal;font-weight:700">· gelarmu</em>':'')+'<br><span class="kecil">'+g[2]+'</span></span></div>';});
+ h+='</div><div class="sub">Skor Ayem kamu: '+sk+' dari 100</div><div class="daftar">'+
+ '<div class="r"><span>💰 Sisa uang di dompet<br><span class="kecil">Sisa '+rp(p.sisa)+' dari '+rp(UANG)+'. Paling banyak 40.</span></span><b>'+p.a+' / 40</b></div>'+
+ '<div class="r"><span>🙅 Tidak ngutang<br><span class="kecil">Berkurang 1 tiap utang Rp50.000'+(S.utang?'. Utangmu '+rp(S.utang)+'.':'. Kamu tidak ngutang!')+'</span></span><b>'+p.b+' / 40</b></div>'+
+ '<div class="r"><span>⭐ Impian tercapai<br><span class="kecil">'+(S.impianOk?'Impianmu tercapai!':'Impianmu belum tercapai kali ini.')+'</span></span><b>'+p.c+' / 20</b></div></div>'+
+ '<p class="kecil" style="margin-top:10px">Mau skor naik? Perbesar dompet Darurat supaya tidak ngutang, dan sisihkan sedikit untuk Impian. Kartunya diundi ulang tiap main.</p>'+
+ '<button class="tombol dua" id="oktu" style="margin-top:8px">Oke, paham</button>';
+ laci(h);var o=$('#oktu');if(o)o.onclick=function(){tutupLaci();};}
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('#artiskor');if(t){bunyi('ketuk');artiSkor();}});
 var LENCANA=[
  {k:'pertama',e:'🎯',n:'Pemain baru',s:'Selesai main 1 kali'},
  {k:'ketagihan',e:'🔁',n:'Ketagihan',s:'Main 3 kali'},
@@ -350,7 +364,7 @@ function catatMain(){if(S.dicatat)return;S.dicatat=true;var sk=skor();S.skor=sk;
  ST.main++;if(!S.utang)ST.tanpaUtang++;if(!S.utang&&S.impianOk)ST.juragan++;if(sk>ST.rekor)ST.rekor=sk;simpanST();
  beriLencana('pertama');if(ST.main>=3)beriLencana('ketagihan');if(ST.tanpaUtang>=3)beriLencana('tahan3');if(ST.juragan>=1)beriLencana('juragan');if(sk>=80)beriLencana('skor80');simpan();}
 function skorHtml(){var sk=S.skor!=null?S.skor:skor(),baru=S.rekorLama!=null&&sk>S.rekorLama&&ST.main>1;
- return '<div class="skor"><div><small>SKOR AYEM</small><span class="angka">'+sk+'</span><small>dari 100</small></div><span class="rekor'+(baru?' baru':'')+'">'+(baru?'🎊 Rekor baru!':'Rekor kamu: '+ST.rekor)+'</span></div>';}
+ return '<div class="skor"><div><small>SKOR AYEM</small><span class="angka">'+sk+'</span><small>dari 100</small></div><span class="rekor'+(baru?' baru':'')+'">'+(baru?'🎊 Rekor baru!':'Rekor kamu: '+ST.rekor)+'</span></div><button class="tautan" id="artiskor" style="display:block;margin:-4px auto 8px">❓ Apa arti skorku?</button>';}
 function lencanaHtml(){var h='<div class="lencana">';LENCANA.forEach(function(l){var on=!!ST.lencana[l.k];h+='<div class="'+(on?'on':'')+(lencanaBaru[l.k]?' baru':'')+'"><span>'+l.e+'</span>'+l.n+(lencanaBaru[l.k]?'<em>BARU!</em>':'')+'<br><small style="font-weight:400;color:var(--abu)">'+l.s+'</small></div>';});return h+'</div>';}
 var URL_MAIN='https://gagesugih.github.io/rencana2027/';
 function bagikan(teks){var isi=teks+' '+URL_MAIN;
