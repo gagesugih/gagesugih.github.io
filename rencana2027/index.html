@@ -143,6 +143,8 @@ em.m{background:#F9DDD8;color:var(--merah)}em.h{background:#DDF3E5;color:var(--h
 .rk .sub{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--oranye2);text-transform:uppercase;letter-spacing:.5px}
 .gambar img{width:100%;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.15)}.gambar.a4{max-height:62vh;overflow:auto;border-radius:12px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.15)}.gambar.a4 img{box-shadow:none;border-radius:0;display:block}
 .promo{background:var(--arang);color:#fff}
+.ikuti{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.ikuti a{display:block;text-align:center;text-decoration:none;color:var(--arang);background:var(--krem);border-radius:14px;padding:12px 4px;font-weight:600;font-size:13px}.ikuti a span{display:block;font-size:22px;margin-bottom:2px}
+.kartuhasil img{width:100%;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
 .promo .harga{display:flex;align-items:baseline;gap:10px;margin:8px 0 2px}
 .promo .harga b{font-size:30px;color:#FFC27A}
 .promo .harga s{opacity:.7}
@@ -184,11 +186,14 @@ em.m{background:#F9DDD8;color:var(--merah)}em.h{background:#DDF3E5;color:var(--h
 <script>
 (function(){
 'use strict';
-var LINK_BELI='https://lynk.id/gagesugih/8jegn23k0xp8';
+var TOKO='https://gagesugih.myscalev.com';
+function utm(u,isi){return u+(u.indexOf('?')<0?'?':'&')+'utm_source=game&utm_medium=organik&utm_campaign=rencana2027&utm_content='+isi;}
+var LINK_BELI=utm(TOKO+'/dompetayem','promo-akhir');
+var SOSMED=[{n:'Instagram',e:'📸',u:'https://instagram.com/gagesugih'},{n:'TikTok',e:'🎵',u:'https://www.tiktok.com/@gagesugih'},{n:'YouTube',e:'▶️',u:'https://www.youtube.com/@Gagesugihbae'}];
 var ALAMAT='gagesugih.github.io/rencana2027';
-var PRODUK={dompet:{n:'Dompet Ayem',u:LINK_BELI},hppApp:{n:'HPP UMKM by gagesugih',d:'Hitung modal, tentukan harga, tahu kapan balik modal',u:'https://lynk.id/gagesugih/xwxz742p4mqk'},
- hppXls:{n:'Kalkulator HPP UMKM',d:'Versi Excel dan Google Sheets',u:'https://lynk.id/gagesugih/zlxog661o522'},
- kas:{n:'Buku Kas Ayem',d:'Catat kas harian di Excel dan Google Sheets',u:'https://lynk.id/gagesugih/7we6odpeo61p'}};
+var PRODUK={dompet:{n:'Dompet Ayem',u:utm(TOKO+'/dompetayem','tautan')},hppApp:{n:'HPP UMKM by gagesugih',d:'Hitung modal, tentukan harga, tahu kapan balik modal',u:utm(TOKO+'/p/hpp-umkm-by-gagesugih','tautan')},
+ hppXls:{n:'Kalkulator HPP UMKM',d:'Versi Google Sheets',u:utm(TOKO+'/p/kalkulator-hpp-umkm-google-sheets','tautan')},
+ kas:{n:'Buku Kas Ayem',d:'Catat kas harian di Google Sheets',u:utm(TOKO+'/p/buku-kas-ayem-google-sheets','tautan')}};
 var ALAT={2:'kas',3:'hppApp'};
 function tautan(k,teks){var p=PRODUK[k];return '<a href="'+p.u+'" target="_blank" rel="noopener" style="color:var(--oranye2);font-weight:600">'+(teks||p.n)+'</a>';}
 var UANG=10000000, LANGKAH=250000;
@@ -561,7 +566,7 @@ L.hasil2=function(){
  var gl=gelar();var h=atas(3)+'<span class="badge">Babak 2 · Hasil</span><div style="height:10px"></div>'+
  '<div class="gelar"><small>GELAR KAMU</small><b>'+gl.e+' '+gl.n+'</b><span>'+gl.d+'</span>'+(ACARA?'<br><span style="font-weight:600;color:var(--arang)">Tunjukkan ke teman semeja!</span>':'')+'</div>'+skorHtml()+
  '<div class="hasil '+kelas+'">'+img(u?'kaget':'senang',u?'getar':'lompat',72)+'<div><b>'+judul+'</b><br>'+pesan+'</div></div>'+
- '<div class="kartu"><h3>Lencana kamu</h3>'+lencanaHtml()+'<div style="height:12px"></div><button class="tombol dua" id="ulang2">🎲 Main kartu lagi, kalahkan rekormu</button><button class="tombol dua" id="tantang">Tantang teman lewat WhatsApp</button></div>'+
+ '<div class="kartu"><h3>Lencana kamu</h3>'+lencanaHtml()+'<div style="height:12px"></div><button class="tombol" id="kh">📸 Bikin kartu hasil buat Story</button><button class="tombol dua" id="tantang">Tantang teman lewat WhatsApp</button><button class="tombol dua" id="ulang2">🎲 Main kartu lagi, kalahkan rekormu</button></div>'+
  '<div class="kartu"><h3>Sekarang versi sungguhan</h3><p class="kecil">Pakai pembagianmu tadi untuk 2027. Ubah persennya kalau perlu, lalu isi perkiraan uang masuk per bulan.</p>'+
  '<label class="f" for="ms">Perkiraan uang masuk per bulan (boleh kira-kira)</label><input class="i" id="ms" inputmode="numeric" placeholder="Misal: 6.000.000" value="'+(S.masuk?angka(S.masuk).toLocaleString('id-ID'):'')+'"><div style="height:8px"></div>';
  DOMPET.forEach(function(d){h+='<div class="persen"><span style="font-size:20px">'+d.e+'</span><div class="nm">'+d.n+'<small id="r-'+d.k+'"></small></div><button data-k="'+d.k+'" data-a="-5">−</button><b id="p-'+d.k+'">'+S.persen[d.k]+'%</b><button data-k="'+d.k+'" data-a="5">+</button></div>';});
@@ -577,7 +582,7 @@ function hitungPersen(){var m=angka($('#ms').value),t=0;
  $('#lanjut').disabled=t!==100;}
 L.hasil2.pasang=function(){if(!S.gelarDirayakan){S.gelarDirayakan=true;simpan();if(!S.utang){bunyi('bingo');konfeti(70);}}
  $('#ulang2').onclick=function(){S.saldo=null;S.dek=null;S.dibuka=false;S.kartuKe=0;S.catat=[];S.utang=0;S.impianOk=false;S.dicatat=false;S.skor=null;simpan();lencanaBaru={};ke('b2');};
- $('#tantang').onclick=function(){bagikan(teksTantang());};
+ $('#tantang').onclick=function(){bagikan(teksTantang());};$('#kh').onclick=function(){kartuHasil(this);};
  $('#ms').oninput=function(){var n=angka(this.value);this.value=n?n.toLocaleString('id-ID'):'';S.masuk=n;simpan();hitungPersen();};
  document.querySelectorAll('.persen button').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-k');S.persen[k]=Math.max(0,Math.min(100,S.persen[k]+(+b.getAttribute('data-a'))));simpan();hitungPersen();};});
  hitungPersen();
@@ -638,7 +643,8 @@ L.ringkas=function(){
  h+='</div><p class="kecil" style="margin-top:12px">Atur duit, hidup lebih ayem. · @gagesugih</p></div>'+
  ngobrol('Keren, rencanamu sudah jadi! Sekarang unduh, lalu tempel di dinding warung biar ingat tiap hari.','senang')+'<button class="tombol" id="pdf">Unduh PDF rencana saya</button><button class="tombol dua" id="gb">Simpan jadi gambar</button><button class="tombol dua" id="ub">Ubah isian</button>'+
  '<p class="kecil" style="text-align:center;margin:10px 0 16px">Bisa juga langsung screenshot layar ini.</p>'+
- '<button class="tombol dua" id="tantang">Tantang teman lewat WhatsApp</button>'+
+ '<button class="tombol dua" id="kh">📸 Bikin kartu hasil buat Story</button><button class="tombol dua" id="tantang">Tantang teman lewat WhatsApp</button>'+
+ ikutiHtml('Ikuti @gagesugih','Biar rencanamu jalan terus, ada tips keuangan baru tiap hari.')+
  '<button class="tombol" id="lanjut" style="background:var(--arang);margin-top:8px">Biar rencana ini jalan terus →</button><button class="tombol dua" id="ul2" style="margin-top:8px">Main lagi dari awal</button>';
  return h;
 };
@@ -647,7 +653,7 @@ L.ringkas.pasang=function(){
  $('#ub').onclick=function(){laci('<h2>Mau ubah yang mana?</h2><button class="tombol dua" data-l="b1">Babak 1 · Kalender</button><button class="tombol dua" data-l="hasil2">Babak 2 · Persen dompet</button><button class="tombol dua" data-l="b3">Babak 3 · Bingo</button>');
   document.querySelectorAll('.laci [data-l]').forEach(function(b){b.onclick=function(){tutupLaci();ke(b.getAttribute('data-l'));};});};
  $('#lanjut').onclick=function(){ke('promo');};
- $('#tantang').onclick=function(){bagikan(teksTantang());};
+ $('#tantang').onclick=function(){bagikan(teksTantang());};$('#kh').onclick=function(){kartuHasil(this);};
  $('#ul2').onclick=function(){if(confirmBaru()){mulaiBaru();try{history.replaceState({l:'awal'},'');}catch(e){}tampil();window.scrollTo(0,0);}};
 };
 function muatGbr(src){return new Promise(function(ok){var i=new Image();i.onload=function(){ok(i);};i.onerror=function(){ok(null);};i.src=src;});}
@@ -673,7 +679,7 @@ function buatGambar(jenis){
    var sj=sisihJanuari();if(sj){y+=10;if(nyata){x.fillStyle='#FFF3E3';rr(x,P+10,y,W-P*2-20,70,20);x.fill();x.fillStyle='#D9731A';x.font='600 30px '+F;x.fillText('Mulai Januari sisihkan '+rp(sj)+'/bulan',P+34,y+46);}y+=84;}
    sub('EMPAT DOMPET TIAP UANG MASUK');DOMPET.forEach(function(d){var p=S.persen?S.persen[d.k]:Math.round(S.bagi[d.k]/UANG*100);baris(d.n,p+'%'+(m?' · '+rp(m*p/100):''));});
    if(tg.length){sub('TARGET 2027');tg.forEach(function(o){baris(o.t.t,'',o.b.l+(o.b.mulai!==''&&o.b.mulai!=null?' · mulai '+BULAN[+o.b.mulai]:''));});}
-   y+=40;if(nyata){if(g[1])x.drawImage(g[1],P+20,y,64,64);x.fillStyle='#7A7068';x.font='500 28px '+F;x.fillText('Atur duit, hidup lebih ayem. · @gagesugih',P+100,y+42);x.font='400 25px '+F;x.fillText('Jalankan rencana ini tiap hari di Dompet Ayem · lynk.id/gagesugih',P+100,y+80);}
+   y+=40;if(nyata){if(g[1])x.drawImage(g[1],P+20,y,64,64);x.fillStyle='#7A7068';x.font='500 28px '+F;x.fillText('Atur duit, hidup lebih ayem. · @gagesugih',P+100,y+42);x.font='400 25px '+F;x.fillText('Jalankan rencana ini tiap hari di Dompet Ayem · gagesugih.myscalev.com',P+100,y+80);}
    return y+100+P+20;}
   c.width=W;c.height=2000;var tinggi=gambar(false);c.height=tinggi;gambar(true);
   var dasar='rencana-2027-'+(S.nama||'saya').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -712,6 +718,50 @@ function buatPdf(c){
  var semua=parts.join(''),u=new Uint8Array(semua.length);for(var j=0;j<semua.length;j++)u[j]=semua.charCodeAt(j)&255;
  var bl=new Blob([u],{type:'application/pdf'});bl.pratinjau=hal.map(function(x){return x.u;});bl.jmlHal=hal.length;return bl;
 }
+function ikutiHtml(judul,isi){return '<div class="kartu" style="text-align:center"><h3 style="margin:0">'+judul+'</h3><p class="kecil" style="margin:6px 0 0">'+isi+'</p><div class="ikuti">'+SOSMED.map(function(m){return '<a href="'+m.u+'" target="_blank" rel="noopener"><span>'+m.e+'</span>'+m.n+'</a>';}).join('')+'</div></div>';}
+function gambarKartuHasil(x,g){
+ var W=1080,H=1920,F='Poppins, system-ui, sans-serif';
+ var gl=gelar(),sk=S.skor!=null?S.skor:skor();
+ var gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#FFE3B8');gr.addColorStop(1,'#FFF3E3');x.fillStyle=gr;x.fillRect(0,0,W,H);
+ x.globalAlpha=.16;x.fillStyle='#F28C28';for(var i=0;i<26;i++){x.beginPath();x.arc((i*197)%W,(i*311)%H,10+(i%4)*6,0,7);x.fill();}x.globalAlpha=1;
+ x.textAlign='center';
+ if(g[1])x.drawImage(g[1],W/2-55,230,110,110);
+ x.fillStyle='#D9731A';x.font='700 38px '+F;x.fillText('RENCANA KEUANGAN 2027',W/2,395);
+ x.fillStyle='#2B2B2B';x.font='500 36px '+F;x.fillText((S.nama?S.nama.split(' ')[0]:'Aku')+' sudah main, hasilnya:',W/2,450);
+ x.fillStyle='#fff';rr(x,90,490,W-180,640,48);x.fill();
+ x.fillStyle='#7A7068';x.font='600 30px '+F;x.fillText('GELAR',W/2,560);
+ x.font='92px '+F;x.fillText(gl.e,W/2,665);
+ x.fillStyle='#2B2B2B';x.font='800 68px '+F;var bl=bungkus(x,gl.n,W-260);bl.forEach(function(l,i){x.fillText(l,W/2,760+i*74);});
+ var yS=bl.length>1?880:850;
+ x.fillStyle='#F28C28';rr(x,W/2-260,yS,520,220,36);x.fill();
+ x.fillStyle='#fff';x.font='600 30px '+F;x.fillText('SKOR AYEM',W/2,yS+52);
+ x.font='800 130px '+F;var tw=x.measureText(String(sk)).width;x.font='600 40px '+F;var tw2=x.measureText('/100').width;var x0=W/2-(tw+14+tw2)/2;
+ x.textAlign='left';x.font='800 130px '+F;x.fillText(String(sk),x0,yS+180);x.font='600 40px '+F;x.fillText('/100',x0+tw+14,yS+180);x.textAlign='center';
+ var on=LENCANA.filter(function(l){return ST.lencana[l.k];});
+ if(on.length){x.font='58px '+F;x.fillStyle='#2B2B2B';x.fillText(on.map(function(l){return l.e;}).join('  '),W/2,1210);x.fillStyle='#7A7068';x.font='500 28px '+F;x.fillText(on.length+' dari '+LENCANA.length+' lencana terkumpul',W/2,1258);}
+ if(g[0])x.drawImage(g[0],90,1290,260,260);
+ x.textAlign='left';x.fillStyle='#2B2B2B';x.font='800 58px '+F;x.fillText('Berani kalahkan',380,1390);x.fillText('skorku?',380,1455);
+ x.fillStyle='#7A7068';x.font='400 30px '+F;x.fillText('Kartu kejadiannya diundi acak.',380,1510);
+ x.fillStyle='#2B2B2B';rr(x,90,1580,W-180,160,36);x.fill();
+ if(g[2]){x.fillStyle='#fff';rr(x,112,1597,126,126,14);x.fill();x.drawImage(g[2],117,1602,116,116);}
+ x.fillStyle='#FFC27A';x.font='700 34px '+F;x.fillText('Main gratis di HP',265,1650);x.fillStyle='#fff';x.font='600 33px '+F;x.fillText('gagesugih.github.io/rencana2027',265,1700);
+ x.textAlign='center';x.fillStyle='#7A7068';x.font='500 28px '+F;x.fillText('@gagesugih · Atur duit, hidup lebih ayem',W/2,1800);
+ return {gl:gl,sk:sk};}
+function kartuHasil(tb){
+ var lbl=tb.textContent;tb.disabled=true;tb.textContent='Sedang dibuat…';
+ Promise.all([muatGbr('senang.webp'),muatGbr('logo.webp'),muatGbr('qr.png'),document.fonts?document.fonts.ready:Promise.resolve()]).then(function(g){
+  var c=document.createElement('canvas');c.width=1080;c.height=1920;var x=c.getContext('2d');var info=gambarKartuHasil(x,g);
+  c.toBlob(function(blob){
+   var url=URL.createObjectURL(blob),nama='hasil-rencana-2027.png';
+   laci('<h2>Kartu hasilmu</h2><p class="kecil">Pas untuk Story Instagram, TikTok atau status WhatsApp. Temanmu bisa langsung main dari alamat di kartunya.</p><div class="kartuhasil"><img src="'+url+'" alt="Kartu hasil: '+esc(info.gl.n)+', Skor Ayem '+info.sk+'"></div><div style="height:12px"></div>'+
+    (navigator.canShare?'<button class="tombol" id="bagiK">Bagikan ke Story atau WhatsApp</button>':'')+'<a class="tombol dua" href="'+url+'" download="'+nama+'">Simpan gambar ke HP</a>'+
+    '<p class="kecil" style="margin-top:10px">Kalau tombol bagikan tidak muncul, simpan gambarnya dulu, lalu pilih dari galeri saat bikin Story.</p>');
+   var bk=$('#bagiK');if(bk){var f=new File([blob],nama,{type:'image/png'});if(!navigator.canShare({files:[f]}))bk.remove();else bk.onclick=function(){navigator.share({files:[f],text:teksTantang()+' '+URL_MAIN}).catch(function(){});};}
+   tb.disabled=false;tb.textContent=lbl;bunyi('koin');
+  },'image/png');
+ });
+}
+
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
 
 /* ---------- penutup ---------- */
@@ -726,9 +776,9 @@ L.promo=function(){
  '<li><span>👨‍👩‍👧‍👦</span>Satu kode untuk 4 HP keluarga</li>'+
  '<li><span>💬</span>Catat lewat bot Telegram, ringkasan tiap malam</li></ul>'+
  '<div class="harga"><b>Rp49.000</b><s>Rp99.000</s></div><p class="kecil" style="color:#E8D9C8">Sekali bayar, tanpa langganan. 1 Februari harga naik.</p>'+
- '<a class="tombol" href="'+LINK_BELI+'" target="_blank" rel="noopener">Lihat Dompet Ayem</a></div>'+
+ '<a class="tombol" href="'+LINK_BELI+'" target="_blank" rel="noopener">Lihat Dompet Ayem</a><a class="tombol dua" href="'+utm(TOKO+'/dompetayem','coba-hitung')+'#cek" target="_blank" rel="noopener" style="background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #6B625A">Coba hitung jatah harianmu, gratis</a></div>'+
  '<div class="kartu"><h3>Alat lain dari gagesugih</h3><div class="daftar">'+['hppApp','hppXls','kas'].map(function(k){var p=PRODUK[k];return '<div class="r"><span>'+tautan(k)+'<br><span class="kecil">'+p.d+'</span></span></div>';}).join('')+'</div></div>'+
- '<div class="kartu" style="text-align:center"><p class="kecil" style="margin:0">Tips keuangan harian, rumah tangga dan usaha kecil: ikuti <b>@gagesugih</b> di Instagram, TikTok, YouTube dan Facebook.</p></div>'+
+ ikutiHtml('Ikuti @gagesugih','Tips keuangan harian, rumah tangga dan usaha kecil, tiap hari.')+
  '<button class="tombol dua" id="ajak">Bagikan permainan ke teman</button><button class="tombol dua" id="rk">Kembali ke rencana saya</button><button class="tombol dua" id="ul">Main lagi dari awal</button>';
 };
 L.promo.pasang=function(){$('#ajak').onclick=function(){bagikan(TEKS_AJAK);};$('#rk').onclick=function(){ke('ringkas');};$('#ul').onclick=function(){if(confirmBaru()){mulaiBaru();try{history.replaceState({l:'awal'},'');}catch(e){}tampil();window.scrollTo(0,0);}};};
