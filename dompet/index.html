@@ -486,8 +486,8 @@ function layarMasuk(pesan){
     + '<input class="i" id="kode" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX">'
     + (pesan ? '<div class="peringatan">'+esc(pesan)+'</div>' : '')
     + '<div style="height:12px"></div><button class="tombol" id="btnMasuk" onclick="masuk()">Masuk</button>'
-    + '<div class="pesan" style="margin:12px 0 0;text-align:left"><b>Kode akses dikirim ke email Anda</b> paling lama 10 menit setelah membeli di Lynk.id. Cek juga folder spam.</div>'
-    + '<p class="kecil" style="margin:10px 0 0">Belum punya kode? <a href="https://lynk.id/gagesugih/8jegn23k0xp8" target="_blank" style="color:inherit;font-weight:600">Beli Dompet Ayem</a>. Kode disimpan di HP ini supaya tidak perlu diketik lagi.</p>'
+    + '<div class="pesan" style="margin:12px 0 0;text-align:left"><b>Kode akses dikirim ke email Anda</b> paling lama 10 menit setelah membeli. Cek juga folder spam.</div>'
+    + '<p class="kecil" style="margin:10px 0 0">Belum punya kode? <a href="https://gagesugih.myscalev.com/dompetayem" target="_blank" style="color:inherit;font-weight:600">Beli Dompet Ayem</a>. Kode disimpan di HP ini supaya tidak perlu diketik lagi.</p>'
     + '<button class="tautan" style="width:100%;margin-top:6px" onclick="formLupa()">Lupa kode akses?</button></div>'
     + '<div class="tagline">Atur duit,<br><span>hidup lebih ayem</span></div></div>';
   $('kode').addEventListener('keydown', function(e){ if (e.key === 'Enter') masuk(); });
