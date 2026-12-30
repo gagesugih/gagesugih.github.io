@@ -714,24 +714,25 @@ function buatGambar(jenis){
   var W=1080,P=70,F='Poppins, system-ui, sans-serif';
   var c=document.createElement('canvas'),x=c.getContext('2d');
   var bb=bulanBerat(),m=angka(S.masuk),tg=[];TARGET.forEach(function(t,i){if(S.bingo[i])tg.push({t:t,b:S.bingo[i]});});
-  function gambar(nyata){var y=P;
+  var potong=[],potongB=[],habisJudul=false;
+  function gambar(nyata){var y=P;potong=[];potongB=[];
    if(nyata){x.fillStyle='#FFF3E3';x.fillRect(0,0,W,c.height);x.fillStyle='#fff';rr(x,40,40,W-80,c.height-80,40);x.fill();}
    if(nyata&&g[0])x.drawImage(g[0],W-P-180,y,170,170);
    x.fillStyle='#D9731A';x.font='600 30px '+F;if(nyata)x.fillText('RENCANA KEUANGAN 2027',P+20,y+50);
    x.fillStyle='#2B2B2B';x.font='700 58px '+F;var nm=bungkus(x,S.nama||'Saya',W-P*2-220);nm.forEach(function(l,i){if(nyata)x.fillText(l,P+20,y+120+i*64);});y+=120+(nm.length-1)*64;
    x.font='400 30px '+F;x.fillStyle='#7A7068';if(nyata&&S.usaha)x.fillText(S.usaha,P+20,y+48);y=Math.max(y+70,P+200);var gl=gelar();if(nyata){x.fillStyle='#FFE3B8';rr(x,P+10,y,W-P*2-20,70,20);x.fill();x.fillStyle='#2B2B2B';x.font='700 32px '+F;x.fillText('Gelar: '+gl.n,P+34,y+47);if(S.skor!=null){x.textAlign='right';x.fillText('Skor Ayem '+S.skor,W-P-34,y+47);x.textAlign='left';}}y+=84;
-   function sub(t){y+=40;x.fillStyle='#D9731A';x.font='700 28px '+F;if(nyata)x.fillText(t,P+20,y);y+=18;}
-   function baris(kiri,kanan,kecil){x.font='500 32px '+F;x.fillStyle='#2B2B2B';var ls=bungkus(x,kiri,W-P*2-40-(kanan?300:0));ls.forEach(function(l,i){if(nyata)x.fillText(l,P+20,y+44+i*42);});
+   function sub(t){potong.push(y);potongB.push(y);habisJudul=true;y+=40;x.fillStyle='#D9731A';x.font='700 28px '+F;if(nyata)x.fillText(t,P+20,y);y+=18;}
+   function baris(kiri,kanan,kecil){if(!habisJudul)potong.push(y);habisJudul=false;x.font='500 32px '+F;x.fillStyle='#2B2B2B';var ls=bungkus(x,kiri,W-P*2-40-(kanan?300:0));ls.forEach(function(l,i){if(nyata)x.fillText(l,P+20,y+44+i*42);});
     if(kanan){x.font='700 32px '+F;x.textAlign='right';if(nyata)x.fillText(kanan,W-P-20,y+44);x.textAlign='left';}
     y+=44+(ls.length-1)*42;if(kecil){x.font='400 27px '+F;x.fillStyle='#7A7068';var ks=bungkus(x,kecil,W-P*2-40);ks.forEach(function(l,i){if(nyata)x.fillText(l,P+20,y+38+i*36);});y+=38+(ks.length-1)*36;}y+=14;}
    if(bb.length){sub('BULAN BERAT');bb.forEach(function(b){baris(BULAN[b.i]+(b.cat?' · '+b.cat:''),rp(b.biaya));});}
    var br=bulanRamai();if(br.length){sub('BULAN RAMAI');br.forEach(function(b){baris(BULAN[b.i]+(b.cat?' · '+b.cat:''),'sisihkan lebih');});}
-   var sj=sisihJanuari();if(sj){y+=10;if(nyata){x.fillStyle='#FFF3E3';rr(x,P+10,y,W-P*2-20,70,20);x.fill();x.fillStyle='#D9731A';x.font='600 30px '+F;x.fillText('Mulai Januari sisihkan '+rp(sj)+'/bulan',P+34,y+46);}y+=84;}
+   var sj=sisihJanuari();if(sj){potong.push(y);potongB.push(y);habisJudul=false;y+=10;if(nyata){x.fillStyle='#FFF3E3';rr(x,P+10,y,W-P*2-20,70,20);x.fill();x.fillStyle='#D9731A';x.font='600 30px '+F;x.fillText('Mulai Januari sisihkan '+rp(sj)+'/bulan',P+34,y+46);}y+=84;}
    sub('EMPAT DOMPET TIAP UANG MASUK');DOMPET.forEach(function(d){var p=S.persen?S.persen[d.k]:Math.round(S.bagi[d.k]/UANG*100);baris(d.n,teksDompet(d,m));});
    if(tg.length){sub('TARGET 2027');tg.forEach(function(o){baris(o.t.t,'',o.b.l+(o.b.mulai!==''&&o.b.mulai!=null?' · mulai '+BULAN[+o.b.mulai]:''));});}
-   y+=40;if(nyata){if(g[1])x.drawImage(g[1],P+20,y,64,64);x.fillStyle='#7A7068';x.font='500 28px '+F;x.fillText('Atur duit, hidup lebih ayem. · @gagesugih',P+100,y+42);x.font='400 25px '+F;x.fillText('Jalankan rencana ini tiap hari di Dompet Ayem · gagesugih.myscalev.com',P+100,y+80);}
+   potong.push(y);potongB.push(y);y+=40;if(nyata){if(g[1])x.drawImage(g[1],P+20,y,64,64);x.fillStyle='#7A7068';x.font='500 28px '+F;x.fillText('Atur duit, hidup lebih ayem. · @gagesugih',P+100,y+42);var ft='Jalankan rencana ini tiap hari di Dompet Ayem · gagesugih.myscalev.com',fs=25;x.font='400 '+fs+'px '+F;while(fs>16&&x.measureText(ft).width>W-P*2-110){fs--;x.font='400 '+fs+'px '+F;}x.fillText(ft,P+100,y+80);}
    return y+100+P+20;}
-  c.width=W;c.height=2000;var tinggi=gambar(false);c.height=tinggi;gambar(true);
+  c.width=W;c.height=2000;var tinggi=gambar(false);c.height=tinggi;gambar(true);c.potong=potong;c.potongB=potongB;
   var dasar='rencana-2027-'+(S.nama||'saya').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   if(jenis==='pdf'){var blobP=buatPdf(c),urlP=URL.createObjectURL(blobP),namaP=dasar+'.pdf';
    laci('<h2>Cek dulu PDF-nya</h2><p class="kecil">Begini tampilannya di kertas A4. Kalau ada yang salah, tutup lalu tekan Ubah isian.</p><div class="gambar a4">'+blobP.pratinjau.map(function(u,i){return '<img src="'+u+'" alt="Pratinjau PDF halaman '+(i+1)+'"'+(i?' style="border-top:2px dashed #EBDCC8"':'')+'>';}).join('')+'</div><div style="height:12px"></div><a class="tombol" href="'+urlP+'" download="'+namaP+'">Simpan PDF ke HP</a>'+(navigator.canShare?'<button class="tombol dua" id="bagiP">Kirim ke WhatsApp dll.</button>':'')+'<p class="kecil" style="margin-top:10px">Kalau dibuka dari dalam WhatsApp atau Instagram dan tidak bisa tersimpan, buka halaman ini di Chrome atau Safari, atau pakai Simpan jadi gambar.</p>');
@@ -750,8 +751,17 @@ function buatPdf(c){
  var PW=595.28,PH=841.89,ph=Math.floor(c.width*PH/PW),hal=[];
  if(c.height<=ph*1.3){var k1=document.createElement('canvas');k1.width=Math.ceil(c.height*PW/PH)>c.width?Math.ceil(c.height*PW/PH):c.width;k1.height=Math.round(k1.width*PH/PW);var g1=k1.getContext('2d');g1.fillStyle='#FFF3E3';g1.fillRect(0,0,k1.width,k1.height);g1.drawImage(c,Math.round((k1.width-c.width)/2),0);
   var u1=k1.toDataURL('image/jpeg',0.92);hal.push({w:k1.width,h:k1.height,b:atob(u1.split(',')[1]),u:u1});}
- else for(var y0=0;y0<c.height;y0+=ph){var t=Math.min(ph,c.height-y0),k=document.createElement('canvas');k.width=c.width;k.height=ph;var g=k.getContext('2d');g.fillStyle='#FFF3E3';g.fillRect(0,0,k.width,ph);g.drawImage(c,0,y0,c.width,t,0,0,c.width,t);
-  var uu=k.toDataURL('image/jpeg',0.92);hal.push({w:k.width,h:ph,b:atob(uu.split(',')[1]),u:uu});}
+ else{var ptg=(c.potong||[]).slice().sort(function(a,b){return a-b;}),bagian=[],mulai=0,ATAS=70,BAWAH=70;
+  while(mulai<c.height){var muat=(bagian.length?ph-ATAS:ph)-BAWAH,akhir=c.height;
+   if(c.height-mulai>muat*1.22){akhir=mulai+muat;var cb=(c.potongB||[]).filter(function(v){return v>mulai+muat*0.6&&v<=mulai+muat;}),cocok=ptg.filter(function(v){return v>mulai+200&&v<=mulai+muat;});if(cb.length)akhir=cb[cb.length-1];else if(cocok.length)akhir=cocok[cocok.length-1];}
+   bagian.push([mulai,akhir,muat]);mulai=akhir;}
+  bagian.forEach(function(bg,i){var awal=i===0,akhirH=i===bagian.length-1,t=bg[1]-bg[0],dy=awal?0:ATAS,sk=Math.min(1,bg[2]/t),lw=c.width*sk,ox=(c.width-lw)/2;
+   var k=document.createElement('canvas');k.width=c.width;k.height=ph;var g=k.getContext('2d');
+   g.fillStyle='#FFF3E3';g.fillRect(0,0,k.width,ph);
+   var kiri=ox+40*sk,lebar=(c.width-80)*sk,bawahK=akhirH?dy+(t-40)*sk:ph-40;g.fillStyle='#fff';rr(g,kiri,40,lebar,Math.max(0,bawahK-40),40);g.fill();
+   g.drawImage(c,0,bg[0],c.width,t,ox,dy,lw,t*sk);
+   g.fillStyle='#A89A8C';g.font='400 24px Poppins, system-ui, sans-serif';g.textAlign='center';g.fillText('Halaman '+(i+1)+' dari '+bagian.length,c.width/2,ph-12);g.textAlign='left';
+   var uu=k.toDataURL('image/jpeg',0.92);hal.push({w:k.width,h:ph,b:atob(uu.split(',')[1]),u:uu});});}
  var parts=[],len=0,off=[];function tulis(s){parts.push(s);len+=s.length;}
  function obj(n,s){off[n]=len;tulis(n+' 0 obj\n'+s+'\nendobj\n');}
  tulis('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
