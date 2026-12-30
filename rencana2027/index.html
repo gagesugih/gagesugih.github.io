@@ -120,7 +120,11 @@ em.m{background:#F9DDD8;color:var(--merah)}em.h{background:#DDF3E5;color:var(--h
 .persen:first-child{border-top:0}
 .persen .nm{flex:1;font-size:14px}.persen .nm small{display:block;color:var(--abu);font-size:12px}
 .persen button{width:34px;height:34px;border:0;border-radius:10px;background:var(--krem);font-size:18px;font-weight:600}
-.persen b{width:44px;text-align:center}
+.persen b{min-width:104px;text-align:center;font-size:15px}
+.persen button:disabled{opacity:.35}
+.pilihl{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.pilihl button{text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--krem2);background:#fff;font:inherit;font-size:14.5px}
+.pilihl button.on{border-color:var(--oranye);background:#FFF3E3;font-weight:600}
 /* bingo */
 .bingo{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .bg{border:0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--garis);min-height:104px;padding:9px 6px;font-size:12px;font-weight:500;line-height:1.3;position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
@@ -246,6 +250,16 @@ var TARGET=[
  {e:'🌙',t:'Sisihkan dana Lebaran sejak Januari'},
  {e:'⭐',t:'Nabung untuk satu impian'},
  {e:'📈',t:'Tambah satu produk atau pelanggan tetap'}];
+var LANGKAH_T=[
+ ['Pisah dompet atau rekening usaha','Uang jualan masuk kotak sendiri','Uang usaha hanya untuk belanja stok'],
+ ['Sisihkan 50 ribu tiap minggu','Simpan di tempat yang tidak dipakai belanja','Sisihkan dulu begitu uang masuk'],
+ ['Catat tiap malam sebelum tidur','Catat di HP atau buku kecil','Kumpulkan struk di satu wadah'],
+ ['Hitung modal satu produk minggu ini','Catat harga bahan tiap belanja','Cek lagi harga jual yang lama'],
+ ['Tentukan gaji tetap untuk diri sendiri','Ambil gaji tiap tanggal 1','Sisa untung biarkan di usaha'],
+ ['Mulai dari utang yang paling kecil','Bayar cicilan dulu sebelum belanja','Tidak menambah utang baru'],
+ ['Sisihkan 100 ribu tiap bulan','Pakai celengan khusus Lebaran','Tulis daftar kebutuhan Lebaran'],
+ ['Tulis impiannya dan harganya','Sisihkan tiap ada uang masuk','Tempel gambar impian di dapur'],
+ ['Coba satu menu atau barang baru','Tawarkan ke tetangga dan grup WA','Minta pelanggan cerita ke temannya']];
 var GARIS=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 
 var ACARA=/[?&]acara\b/.test(location.search);
@@ -263,6 +277,11 @@ function $(s){return document.querySelector(s);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function rp(n){var neg=n<0;n=Math.round(Math.abs(n));return (neg?'−':'')+'Rp'+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
 function angka(s){return parseInt(String(s).replace(/[^\d]/g,''),10)||0;}
+function langkahRp(m){return m<=2000000?50000:m<=6000000?100000:m<=15000000?250000:500000;}
+function bobotDompet(){if(S.bobot)return S.bobot;var b={};DOMPET.forEach(function(d){b[d.k]=S.persen?S.persen[d.k]/100:S.bagi[d.k]/UANG;});return b;}
+function isiDompet(m){if(!m)return null;if(S.rp&&S.rpM===m)return S.rp;var st=langkahRp(m),w=bobotDompet(),r={},t=0,besar=DOMPET[0].k;
+ DOMPET.forEach(function(d){r[d.k]=Math.round(m*w[d.k]/st)*st;t+=r[d.k];if(w[d.k]>w[besar])besar=d.k;});r[besar]+=m-t;if(r[besar]<0)r[besar]=0;S.rp=r;S.rpM=m;return r;}
+function teksDompet(d,m){var r=isiDompet(m);return r?rp(r[d.k])+' per bulan':rp(S.bagi[d.k])+' dari 10 jt';}
 function img(k,c,w){return '<img class="jago '+(c||'')+'" src="'+k+'.webp" alt="" width="'+(w||110)+'" height="'+(w||110)+'">';}
 function atas(no){
  var h='<div class="atas"><img src="logo.webp" alt="gagesugih"><div class="jd"><b>Rencana Keuangan 2027</b><small>Permainan gratis dari gagesugih</small></div><button class="suara" id="sr0" aria-label="Suara">'+(S.bisu?'🔇':'🔊')+'</button></div>';
@@ -351,14 +370,14 @@ L.awal=function(){
  var lanjut=false;
  return atas()+
  '<div class="kartu" style="text-align:center">'+img('normal','goyang jg',130)+
- '<h1>Main Rencana Keuangan 2027</h1><p class="kecil">Tiga babak, sekitar 15 menit. Kartu kejadiannya diundi acak, jadi tiap main hasilnya beda. Di akhir kamu dapat skor, gelar dan rencana keuangan 2027 sendiri.</p>'+
+ '<h1>Main Rencana Keuangan 2027</h1><p class="kecil">Tiga babak seru, cukup ketuk-ketuk. Kartu kejadiannya diundi acak, jadi tiap main hasilnya beda. Di akhir kamu dapat skor, gelar dan rencana 2027 sendiri.</p>'+
  (ST.main?'<div class="stat"><div><b>'+ST.main+'</b>kali main</div><div><b>'+ST.rekor+'</b>rekor skor</div><div><b>'+Object.keys(ST.lencana).length+'/'+LENCANA.length+'</b>lencana</div></div>':'')+'</div>'+
  ngobrol(ST.main?'Balik lagi! Rekormu '+ST.rekor+'. Kartunya sudah diundi ulang, bisa kalahkan?':'Halo! Aku Jago Ayem. Kita main, bukan ceramah. Siap jadi juragan ayem 2027?','senang')+
  '<div class="kartu"><div class="babak"><div class="n">1</div><div><b>Kalender 12 Bulan</b><span>Tandai bulan berat dan bulan ramai</span></div></div>'+
  '<div class="babak"><div class="n">2</div><div><b>Empat Dompet</b><span>Bagi uang mainan, lalu hadapi kartu kejadian</span></div></div>'+
  '<div class="babak"><div class="n">3</div><div><b>Bingo Target 2027</b><span>Tulis caranya, coret kotaknya, teriak BINGO</span></div></div></div>'+
  '<div class="kartu"><label class="f" for="nm">Nama kamu</label><input class="i" id="nm" maxlength="30" placeholder="Misal: Bu Sri" value="'+esc(S.nama)+'">'+
- '<label class="f" for="us">Usahanya apa? (boleh kosong)</label><input class="i" id="us" maxlength="40" placeholder="Misal: Warung kopi" value="'+esc(S.usaha)+'">'+
+ '<label class="f" for="us">Jualan atau usaha apa? (boleh kosong)</label><input class="i" id="us" maxlength="40" placeholder="Misal: Warung kopi" value="'+esc(S.usaha)+'">'+
  '<div style="height:14px"></div><button class="tombol" id="mulai">Mulai main</button>'+
  (lanjut?'<button class="tombol dua" id="baru">Mulai dari awal lagi</button>':'')+
  '<p class="kecil" style="margin-top:10px">Gratis untuk semua. Isianmu cuma tersimpan di HP ini, tidak perlu daftar atau masuk akun.</p></div>'+
@@ -423,6 +442,8 @@ var KATA_BLN=[
 function koinKal(){var n=Math.min(S.blnKe||0,12)*10;for(var i=0;i<12;i++){var b=S.bulan[i];if(b&&b.berat&&b.biaya)n+=5;if(b&&b.cat)n+=5;}return n;}
 function koinNaik(t){var d=document.createElement('div');d.className='koinnaik';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},950);}
 var beratTerbuka=null;
+var ALASAN=['Lebaran','Anak sekolah','Kondangan','Mudik','Servis motor','Belanja stok','Bayar utang'];
+var alasanPilih=null;
 function b1Langkah(){
  var k=S.blnKe,b=S.bulan[k]||{},kt=KATA_BLN[k];
  var h=atas(1)+'<span class="badge">Babak 1 dari 3 · Bulan '+(k+1)+' dari 12</span><div class="titik">';
@@ -432,10 +453,11 @@ function b1Langkah(){
  h+='<div class="kartu bulanbesar"><div class="kecil">2027</div><div class="nm">'+BULAN[k]+'</div>'+(PETUNJUK[k]?'<span class="ptj">Biasanya: '+PETUNJUK[k].replace('*',' (perkiraan)')+'</span>':'');
  if(beratTerbuka===k){
   var by=b.biaya||0;
-  h+='<div style="text-align:left;margin-top:14px"><b>💸 Kira-kira butuh tambahan berapa?</b><div class="chip">';
+  h+='<div style="text-align:left;margin-top:14px"><b>💸 Kira-kira butuh tambahan berapa?</b><div class="chip" id="chby">';
   [500000,1000000,2000000,3000000,5000000].forEach(function(v){h+='<button data-v="'+v+'" class="'+(by===v?'on':'')+'">'+(v<1000000?v/1000+' rb':v/1000000+' jt')+'</button>';});
   h+='</div><input class="i" id="by" inputmode="numeric" placeholder="Atau ketik sendiri, misal 2.500.000" value="'+(by?by.toLocaleString('id-ID'):'')+'">'+
-   '<label class="f" for="ct">Karena apa? (boleh kosong, +5 koin)</label><input class="i" id="ct" maxlength="22" placeholder="Misal: THR karyawan" value="'+esc(b.cat||'')+'">'+
+   '<div style="margin-top:12px"><b>🤔 Karena apa?</b> <span class="kecil">(boleh dilewati, +5 koin)</span></div><div class="chip" id="alasan">'+ALASAN.map(function(a){return '<button data-a="'+a+'" class="'+(b.cat===a?'on':'')+'">'+a+'</button>';}).join('')+'<button data-a="" id="lain" class="'+(b.cat&&ALASAN.indexOf(b.cat)<0?'on':'')+'">Lainnya</button></div>'+
+   '<input class="i" id="ct" maxlength="22" placeholder="Tulis singkat, misal: THR karyawan" value="'+esc(b.cat&&ALASAN.indexOf(b.cat)<0?b.cat:'')+'" style="display:'+(b.cat&&ALASAN.indexOf(b.cat)<0?'block':'none')+'">'+
    '<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px"><input type="checkbox" id="jr"'+(b.ramai?' checked':'')+'> Bulan ini dagangan juga ramai</label>'+
    '<div style="height:10px"></div><button class="tombol" id="okb">'+(k<11?'Lanjut ke '+BULAN[k+1]:'Selesai, lihat kalenderku')+'</button><button class="tautan" id="batalb">Bukan berat, pilih ulang</button></div>';
  }else{
@@ -459,9 +481,16 @@ function b1LangkahPasang(){
  var k=S.blnKe;
  if(beratTerbuka===k){
   var by=$('#by');
-  document.querySelectorAll('.chip button').forEach(function(c){c.onclick=function(){by.value=(+c.getAttribute('data-v')).toLocaleString('id-ID');document.querySelectorAll('.chip button').forEach(function(z){z.classList.toggle('on',z===c);});bunyi('ketuk');};});
-  by.oninput=function(){var n=angka(this.value);this.value=n?n.toLocaleString('id-ID'):'';document.querySelectorAll('.chip button').forEach(function(z){z.classList.toggle('on',+z.getAttribute('data-v')===n);});};
-  $('#okb').onclick=function(){S.bulan[k]={berat:true,ramai:$('#jr').checked,biaya:angka(by.value),cat:$('#ct').value.trim()};majuBulan('berat');};
+  document.querySelectorAll('#chby button').forEach(function(c){c.onclick=function(){by.value=(+c.getAttribute('data-v')).toLocaleString('id-ID');document.querySelectorAll('#chby button').forEach(function(z){z.classList.toggle('on',z===c);});bunyi('ketuk');};});
+  by.oninput=function(){var n=angka(this.value);this.value=n?n.toLocaleString('id-ID'):'';document.querySelectorAll('#chby button').forEach(function(z){z.classList.toggle('on',+z.getAttribute('data-v')===n);});};
+  alasanPilih=(S.bulan[k]||{}).cat||'';
+  document.querySelectorAll('#alasan button').forEach(function(c){c.onclick=function(){var a=c.getAttribute('data-a'),on=!c.classList.contains('on');
+   document.querySelectorAll('#alasan button').forEach(function(z){z.classList.remove('on');});
+   if(on)c.classList.add('on');var ct=$('#ct');
+   if(c.id==='lain'){ct.style.display=on?'block':'none';alasanPilih=on?ct.value.trim():'';if(on)ct.focus();}else{ct.style.display='none';alasanPilih=on?a:'';}
+   bunyi('ketuk');};});
+  $('#ct').oninput=function(){alasanPilih=this.value.trim();};
+  $('#okb').onclick=function(){S.bulan[k]={berat:true,ramai:$('#jr').checked,biaya:angka(by.value),cat:alasanPilih||''};majuBulan('berat');};
   $('#batalb').onclick=function(){delete S.bulan[k];beratTerbuka=null;simpan();tampil();};
   return;}
  $('#pb').onclick=function(){beratTerbuka=k;var b=S.bulan[k]||{};S.bulan[k]={berat:true,ramai:!!b.ramai,biaya:b.biaya||0,cat:b.cat||''};simpan();bunyi('ketuk');tampil();};
@@ -567,24 +596,27 @@ L.hasil2=function(){
  '<div class="gelar"><small>GELAR KAMU</small><b>'+gl.e+' '+gl.n+'</b><span>'+gl.d+'</span>'+(ACARA?'<br><span style="font-weight:600;color:var(--arang)">Tunjukkan ke teman semeja!</span>':'')+'</div>'+skorHtml()+
  '<div class="hasil '+kelas+'">'+img(u?'kaget':'senang',u?'getar':'lompat',72)+'<div><b>'+judul+'</b><br>'+pesan+'</div></div>'+
  '<div class="kartu"><h3>Lencana kamu</h3>'+lencanaHtml()+'<div style="height:12px"></div><button class="tombol" id="kh">📸 Bikin kartu hasil buat Story</button><button class="tombol dua" id="tantang">Tantang teman lewat WhatsApp</button><button class="tombol dua" id="ulang2">🎲 Main kartu lagi, kalahkan rekormu</button></div>'+
- '<div class="kartu"><h3>Sekarang versi sungguhan</h3><p class="kecil">Pakai pembagianmu tadi untuk 2027. Ubah persennya kalau perlu, lalu isi perkiraan uang masuk per bulan.</p>'+
- '<label class="f" for="ms">Perkiraan uang masuk per bulan (boleh kira-kira)</label><input class="i" id="ms" inputmode="numeric" placeholder="Misal: 6.000.000" value="'+(S.masuk?angka(S.masuk).toLocaleString('id-ID'):'')+'"><div style="height:8px"></div>';
- DOMPET.forEach(function(d){h+='<div class="persen"><span style="font-size:20px">'+d.e+'</span><div class="nm">'+d.n+'<small id="r-'+d.k+'"></small></div><button data-k="'+d.k+'" data-a="-5">−</button><b id="p-'+d.k+'">'+S.persen[d.k]+'%</b><button data-k="'+d.k+'" data-a="5">+</button></div>';});
+ '<div class="kartu"><h3>Sekarang versi sungguhan</h3><p class="kecil">Tulis perkiraan uang masuk per bulan. Jago langsung membaginya ke empat dompet, mirip pembagianmu tadi. Tambah atau kurangi kalau perlu.</p>'+
+ '<label class="f" for="ms">Kira-kira uang masuk per bulan</label><div class="chip" id="chms">'+[2000000,3000000,5000000,7500000,10000000].map(function(v){return '<button data-v="'+v+'" class="'+(angka(S.masuk)===v?'on':'')+'">'+(v/1000000+'').replace('.',',')+' jt</button>';}).join('')+'</div><input class="i" id="ms" inputmode="numeric" placeholder="Atau ketik sendiri, misal 4.500.000" value="'+(S.masuk?angka(S.masuk).toLocaleString('id-ID'):'')+'"><div style="height:8px"></div>';
+ DOMPET.forEach(function(d){h+='<div class="persen"><span style="font-size:20px">'+d.e+'</span><div class="nm">'+d.n+'<small id="r-'+d.k+'"></small></div><button data-k="'+d.k+'" data-a="-1" aria-label="Kurangi">−</button><b id="p-'+d.k+'">–</b><button data-k="'+d.k+'" data-a="1" aria-label="Tambah">+</button></div>';});
  h+='<div class="sorot" id="tp" style="margin-top:8px"></div>';
  var sj=sisihJanuari();
  if(sj)h+='<p class="kecil" style="margin-top:10px">Ingat Babak 1: mulai Januari perlu sisihkan sekitar <b>'+rp(sj)+' per bulan</b> untuk bulan berat. Ambil dari dompet Rumah atau Impian.</p>';
  h+='</div><button class="tombol" id="lanjut">Lanjut ke Babak 3</button>';
  return h;
 };
-function hitungPersen(){var m=angka($('#ms').value),t=0;
- DOMPET.forEach(function(d){t+=S.persen[d.k];$('#p-'+d.k).textContent=S.persen[d.k]+'%';$('#r-'+d.k).textContent=m?rp(m*S.persen[d.k]/100)+' per bulan':'';});
- $('#tp').innerHTML=t===100?(m?'Total pas 100%. Rencananya: tiap uang masuk, langsung dibagi ke empat dompet.':'Total pas 100%. Isi uang masuk per bulan untuk melihat rupiahnya.'):'Total sekarang <b>'+t+'%</b>. Sesuaikan sampai pas 100%.';
- $('#lanjut').disabled=t!==100;}
+function hitungPersen(){var m=angka($('#ms').value),r=isiDompet(m),t=0;
+ DOMPET.forEach(function(d){var v=r?r[d.k]:0;t+=v;$('#p-'+d.k).textContent=r?rp(v):'–';$('#r-'+d.k).textContent=r?'tiap bulan':'';});
+ document.querySelectorAll('.persen button').forEach(function(b){b.disabled=!r||(b.getAttribute('data-a')==='-1'&&r[b.getAttribute('data-k')]<=0);});
+ var sisa=m-t;
+ $('#tp').innerHTML=!r?'Isi uang masuk dulu, nanti rupiah tiap dompet muncul di sini.':sisa===0?'Pas, semua uang masuk sudah kebagi. Rencananya: tiap uang masuk, langsung dibagi ke empat dompet.':sisa>0?'Masih ada <b>'+rp(sisa)+'</b> yang belum dibagi. Tambahkan ke salah satu dompet.':'Kelebihan <b>'+rp(-sisa)+'</b> dari uang masuk. Kurangi salah satu dompet.';
+ $('#lanjut').disabled=!!r&&sisa!==0;}
 L.hasil2.pasang=function(){if(!S.gelarDirayakan){S.gelarDirayakan=true;simpan();if(!S.utang){bunyi('bingo');konfeti(70);}}
  $('#ulang2').onclick=function(){S.saldo=null;S.dek=null;S.dibuka=false;S.kartuKe=0;S.catat=[];S.utang=0;S.impianOk=false;S.dicatat=false;S.skor=null;simpan();lencanaBaru={};ke('b2');};
  $('#tantang').onclick=function(){bagikan(teksTantang());};$('#kh').onclick=function(){kartuHasil(this);};
- $('#ms').oninput=function(){var n=angka(this.value);this.value=n?n.toLocaleString('id-ID'):'';S.masuk=n;simpan();hitungPersen();};
- document.querySelectorAll('.persen button').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-k');S.persen[k]=Math.max(0,Math.min(100,S.persen[k]+(+b.getAttribute('data-a'))));simpan();hitungPersen();};});
+ $('#ms').oninput=function(){var n=angka(this.value);this.value=n?n.toLocaleString('id-ID'):'';S.masuk=n;simpan();document.querySelectorAll('#chms button').forEach(function(z){z.classList.toggle('on',+z.getAttribute('data-v')===n);});hitungPersen();};
+ document.querySelectorAll('#chms button').forEach(function(c){c.onclick=function(){var ms=$('#ms');ms.value=c.getAttribute('data-v');bunyi('ketuk');ms.oninput();};});
+ document.querySelectorAll('.persen button').forEach(function(b){b.onclick=function(){var m=angka($('#ms').value),r=isiDompet(m);if(!r)return;var k=b.getAttribute('data-k');r[k]=Math.max(0,r[k]+(+b.getAttribute('data-a'))*langkahRp(m));S.bobot={};DOMPET.forEach(function(d){S.bobot[d.k]=r[d.k]/m;});simpan();bunyi('ketuk');hitungPersen();};});
  hitungPersen();
  $('#lanjut').onclick=function(){ke('b3');};
 };
@@ -595,7 +627,7 @@ L.b3=function(){
  var gs=garisPenuh(),dalam={};gs.forEach(function(g){g.forEach(function(i){dalam[i]=1;});});
  var n=Object.keys(S.bingo).length;
  var h=atas(4)+'<span class="badge">Babak 3 dari 3</span><h2 style="margin-top:8px">Bingo Target 2027</h2>'+
- '<p class="kecil">Ketuk target yang mau kamu kejar tahun depan, lalu tulis satu langkah nyatanya. Kotak baru tercoret kalau langkahnya sudah ditulis. Satu baris penuh (mendatar, menurun atau miring) = <b>BINGO!</b></p><div class="bingo">';
+ '<p class="kecil">Ketuk target yang mau kamu kejar, pilih satu langkahnya, kotaknya langsung tercoret. Satu baris penuh (mendatar, menurun atau miring) = <b>BINGO!</b></p><div class="bingo">';
  TARGET.forEach(function(t,i){h+='<button class="bg'+(S.bingo[i]?' on':'')+(dalam[i]?' garis':'')+'" data-i="'+i+'"><span class="e">'+t.e+'</span>'+t.t+'</button>';});
  h+='</div><p class="kecil" style="text-align:center;margin:10px 0 14px">'+n+' target ditulis'+(gs.length?' · '+gs.length+' baris BINGO':'')+'</p>'+
  (!gs.length&&GARIS.some(function(g){return g.filter(function(i){return S.bingo[i];}).length===2;})?ngobrol('Tinggal satu kotak lagi untuk BINGO! Ayo, ayo!','senang'):'')+
@@ -609,11 +641,15 @@ L.b3.pasang=function(){
 function bukaTarget(i){
  var t=TARGET[i],b=S.bingo[i]||{};
  var op='<option value="">Pilih bulan</option>';BULAN.forEach(function(m,j){op+='<option value="'+j+'"'+(String(b.mulai)===String(j)?' selected':'')+'>'+m+'</option>';});
- laci('<h2>'+t.e+' '+t.t+'</h2><label class="f" for="lk">Langkah nyata saya</label><textarea class="i" id="lk" rows="3" maxlength="90" placeholder="Misal: buka rekening kedua khusus usaha">'+esc(b.l||'')+'</textarea>'+
- '<label class="f" for="mb">Mulai bulan</label><select class="i" id="mb">'+op+'</select>'+
+ var siap=LANGKAH_T[i]||[],sendiri=b.l&&siap.indexOf(b.l)<0;
+ laci('<h2>'+t.e+' '+t.t+'</h2><p class="kecil" style="margin:0 0 6px">Pilih satu langkah yang paling mungkin kamu lakukan:</p><div class="pilihl" id="pl">'+siap.map(function(x){return '<button data-l="'+esc(x)+'" class="'+(b.l===x?'on':'')+'">'+esc(x)+'</button>';}).join('')+'<button id="tsend" class="'+(sendiri?'on':'')+'">✏️ Tulis sendiri</button></div>'+
+ '<textarea class="i" id="lk" rows="2" maxlength="90" placeholder="Tulis langkahmu" style="display:'+(sendiri?'block':'none')+'">'+esc(sendiri?b.l:'')+'</textarea>'+
+ '<label class="f" for="mb">Mulai bulan (boleh kosong)</label><select class="i" id="mb">'+op+'</select>'+
  (ALAT[i]?'<p class="kecil" style="margin:10px 0 0">Alat bantu dari gagesugih: '+tautan(ALAT[i])+(ALAT[i]==='kas'?' atau '+tautan('dompet'):'')+'</p>':'')+'<div style="height:12px"></div><button class="tombol" id="sv">Coret kotak ini</button>'+(S.bingo[i]?'<button class="tombol dua" id="hp">Batalkan coretan</button>':''));
- setTimeout(function(){var x=$('#lk');if(x&&!b.l)x.focus();},250);
- $('#sv').onclick=function(){var l=$('#lk').value.trim();if(!l){$('#lk').style.borderColor='var(--merah)';$('#lk').placeholder='Tulis dulu satu langkahnya, ya';return;}
+ var pilihL=sendiri?'':(b.l||'');
+ document.querySelectorAll('#pl button').forEach(function(c){c.onclick=function(){document.querySelectorAll('#pl button').forEach(function(z){z.classList.remove('on');});c.classList.add('on');bunyi('ketuk');var lk=$('#lk');
+  if(c.id==='tsend'){pilihL='';lk.style.display='block';lk.focus();}else{pilihL=c.getAttribute('data-l');lk.style.display='none';}};});
+ $('#sv').onclick=function(){var lk=$('#lk'),l=pilihL||(lk.style.display==='block'?lk.value.trim():'');if(!l){var pl=$('#pl');pl.classList.add('getar');setTimeout(function(){pl.classList.remove('getar');},500);if(lk.style.display==='block'){lk.style.borderColor='var(--merah)';lk.placeholder='Tulis dulu satu langkahnya, ya';}return;}
   var sebelum=garisPenuh().length;S.bingo[i]={l:l,mulai:$('#mb').value};simpan();tutupLaci();tampil();
   bunyi('ketuk');if(garisPenuh().length>sebelum){if(garisPenuh().length>=2)beriLencana('bingo2');rayakan();}};
  var hp=$('#hp');if(hp)hp.onclick=function(){delete S.bingo[i];simpan();tutupLaci();tampil();};
@@ -636,7 +672,7 @@ L.ringkas=function(){
  bb.forEach(function(b){h+='<div class="r"><span>'+BULAN[b.i]+(b.cat?' · '+esc(b.cat):'')+'</span><b>'+rp(b.biaya)+'</b></div>';});
  h+='</div>';}var br=bulanRamai();if(br.length){h+='<div class="sub">Bulan ramai</div><div class="daftar">';br.forEach(function(b){h+='<div class="r"><span>'+BULAN[b.i]+(b.cat?' · '+esc(b.cat):'')+'</span><b>sisihkan lebih</b></div>';});h+='</div>';}var sj=sisihJanuari();if(sj)h+='<div class="sorot" style="margin-top:6px">Mulai Januari sisihkan <b>'+rp(sj)+'/bulan</b></div>';
  h+='<div class="sub">Empat dompet tiap uang masuk</div><div class="daftar">';
- DOMPET.forEach(function(d){var p=S.persen?S.persen[d.k]:Math.round(S.bagi[d.k]/UANG*100);h+='<div class="r"><span>'+d.e+' '+d.n+'</span><b>'+p+'%'+(m?' · '+rp(m*p/100):'')+'</b></div>';});
+ DOMPET.forEach(function(d){var p=S.persen?S.persen[d.k]:Math.round(S.bagi[d.k]/UANG*100);h+='<div class="r"><span>'+d.e+' '+d.n+'</span><b>'+teksDompet(d,m)+'</b></div>';});
  h+='</div>';
  h+='<div class="sub">Target 2027</div><div class="daftar">';
  TARGET.forEach(function(t,i){var b=S.bingo[i];if(!b)return;h+='<div class="r"><span><b style="white-space:normal">'+t.e+' '+t.t+'</b><br><span class="kecil">'+esc(b.l)+(b.mulai!==''&&b.mulai!=null?' · mulai '+BULAN[+b.mulai]:'')+'</span></span></div>';});
@@ -650,7 +686,7 @@ L.ringkas=function(){
 };
 L.ringkas.pasang=function(){
  $('#gb').onclick=function(){buatGambar('png');};$('#pdf').onclick=function(){buatGambar('pdf');};
- $('#ub').onclick=function(){laci('<h2>Mau ubah yang mana?</h2><button class="tombol dua" data-l="b1">Babak 1 · Kalender</button><button class="tombol dua" data-l="hasil2">Babak 2 · Persen dompet</button><button class="tombol dua" data-l="b3">Babak 3 · Bingo</button>');
+ $('#ub').onclick=function(){laci('<h2>Mau ubah yang mana?</h2><button class="tombol dua" data-l="b1">Babak 1 · Kalender</button><button class="tombol dua" data-l="hasil2">Babak 2 · Isi empat dompet</button><button class="tombol dua" data-l="b3">Babak 3 · Bingo</button>');
   document.querySelectorAll('.laci [data-l]').forEach(function(b){b.onclick=function(){tutupLaci();ke(b.getAttribute('data-l'));};});};
  $('#lanjut').onclick=function(){ke('promo');};
  $('#tantang').onclick=function(){bagikan(teksTantang());};$('#kh').onclick=function(){kartuHasil(this);};
@@ -677,7 +713,7 @@ function buatGambar(jenis){
    if(bb.length){sub('BULAN BERAT');bb.forEach(function(b){baris(BULAN[b.i]+(b.cat?' · '+b.cat:''),rp(b.biaya));});}
    var br=bulanRamai();if(br.length){sub('BULAN RAMAI');br.forEach(function(b){baris(BULAN[b.i]+(b.cat?' · '+b.cat:''),'sisihkan lebih');});}
    var sj=sisihJanuari();if(sj){y+=10;if(nyata){x.fillStyle='#FFF3E3';rr(x,P+10,y,W-P*2-20,70,20);x.fill();x.fillStyle='#D9731A';x.font='600 30px '+F;x.fillText('Mulai Januari sisihkan '+rp(sj)+'/bulan',P+34,y+46);}y+=84;}
-   sub('EMPAT DOMPET TIAP UANG MASUK');DOMPET.forEach(function(d){var p=S.persen?S.persen[d.k]:Math.round(S.bagi[d.k]/UANG*100);baris(d.n,p+'%'+(m?' · '+rp(m*p/100):''));});
+   sub('EMPAT DOMPET TIAP UANG MASUK');DOMPET.forEach(function(d){var p=S.persen?S.persen[d.k]:Math.round(S.bagi[d.k]/UANG*100);baris(d.n,teksDompet(d,m));});
    if(tg.length){sub('TARGET 2027');tg.forEach(function(o){baris(o.t.t,'',o.b.l+(o.b.mulai!==''&&o.b.mulai!=null?' · mulai '+BULAN[+o.b.mulai]:''));});}
    y+=40;if(nyata){if(g[1])x.drawImage(g[1],P+20,y,64,64);x.fillStyle='#7A7068';x.font='500 28px '+F;x.fillText('Atur duit, hidup lebih ayem. · @gagesugih',P+100,y+42);x.font='400 25px '+F;x.fillText('Jalankan rencana ini tiap hari di Dompet Ayem · gagesugih.myscalev.com',P+100,y+80);}
    return y+100+P+20;}
