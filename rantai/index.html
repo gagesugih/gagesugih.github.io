@@ -201,8 +201,10 @@ function simpan() { try { localStorage.setItem(KUNCI, JSON.stringify(S)); } catc
 
 function hasilHari(key) {
   const v = S.riwayat[key]; const hr = S.pilih.filter(p => jadwal(p, tglKey(key)));
-  return hr.length > 0 && hr.every(p => selesaiPada(v, p));
+  return hr.length > 0 && hr.filter(p => selesaiPada(v, p)).length >= butuh(hr.length);
 }
+const BATAS = 15;
+const butuh = n => Math.ceil(n * 0.8);
 function minggu(d) { const x = new Date(d); const h = (x.getDay() + 6) % 7; x.setDate(x.getDate() - h); return tgl(x); }
 function statusHari() {
   // mundur dari kemarin (dan hari ini kalau sudah beres); 1 hari libur per minggu
@@ -249,7 +251,7 @@ function layarPilih() {
     ${on ? `<div class="hariPilih" role="group" aria-label="Hari untuk ${esc(nama)}">${URUT_HARI.map(x => { const a = jadwal(p, { getDay: () => x }); return `<button class="hr ${a ? 'on' : ''}" data-hr="${i}" data-x="${x}" aria-pressed="${a}">${HARI[x]}</button>`; }).join('')}</div>` : ''}</div>`;
   }).join('');
   const n = S.pilih.length;
-  return `${band('b-arang', 'Atur kegiatanmu', 'Pilih 3 sampai 8. Atur jam dengan − dan +, lalu pilih harinya. Ketuk × untuk menghapus.', 'menunjuk')}
+  return `${band('b-arang', 'Atur kegiatanmu', 'Pilih 3 sampai 15. Atur jam dengan − dan +, lalu pilih harinya. Ketuk × untuk menghapus.', 'menunjuk')}
   <div class="daftar">${baris}</div>
   <form id="fSendiri" class="kartu" style="margin-top:14px"><label for="sendiri"><b>Tambah kegiatan sendiri</b></label><p class="kecil">Tulis kegiatan apa saja, misalnya ibadah sesuai keyakinan, minum obat, atau les anak.</p>
   <div style="display:flex;gap:8px;margin-top:8px"><input id="sendiri" maxlength="30" placeholder="Nama kegiatan"><button class="kedua" style="flex:none">Tambah</button></div></form>
@@ -279,7 +281,8 @@ function reaksi(selesai, total, kemarin, lanjut) {
   if (selesai === total) return ['senang', 'Mantap! Semua beres hari ini. Rantaimu nambah.'];
   if (kemarin === 'gagal' && selesai === 0) return ['kaget', 'Kemarin bolong. Nggak apa-apa, hari ini sambung lagi.'];
   if (selesai === 0) return ['normal', `${salam()}! ${lanjut ? `Mulai dari ${lanjut.nama} jam ${jam(lanjut.m)}.` : 'Satu centang dulu, nanti jadi kebiasaan.'}`];
-  if (total - selesai === 1) return ['menunjuk', 'Tinggal satu lagi. Ayo, sedikit lagi!'];
+  if (selesai >= butuh(total)) return ['senang', `Rantai aman hari ini! ${total - selesai} lagi jadi bonus.`];
+  if (butuh(total) - selesai === 1) return ['menunjuk', 'Satu lagi, rantaimu aman. Ayo!'];
   return ['mikir', `Sudah ${selesai} dari ${total}. ${lanjut ? `Berikutnya ${lanjut.nama} jam ${jam(lanjut.m)}.` : 'Lanjut yang berikutnya.'}`];
 }
 
@@ -293,13 +296,13 @@ function layarHari() {
   const st = statusHari(); const kemarin = st[tgl(geser(kini, -1))];
   const [eks, msg] = reaksi(sel, total, kemarin, lanjut);
   const hemat = urut.filter(p => p.hemat && done.has(p.i)).reduce((a, p) => a + p.hemat, 0);
-  const rt = rantai(); const capai = total && sel === total && MILESTONE.includes(rt);
+  const rt = rantai(); const capai = total && sel >= butuh(total) && MILESTONE.includes(rt);
   const tanggal = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
   return `<header class="band b-oranye hero"><div class="atas" style="grid-column:1/-1"><b>Rantai Ayem</b><span style="font-size:14px;opacity:.9">${esc(tanggal)}</span></div>
   <div class="panggung" id="panggung"><div class="aktor" id="aktor" role="button" tabindex="0" aria-label="Sapa Jago Ayem">${svgJago(eks, lanjut ? esc(lanjut.nama + ' jam ' + jam(lanjut.m)) : '')}</div></div>
   <div><div class="rantai">${rt}</div><div style="font-weight:600">hari berturut-turut</div><p class="ucap" id="ucap" data-asli="${esc(msg)}">${esc(msg)}</p></div></header>
-  ${S.panduanTutup ? '' : `<div class="kartu" style="margin:10px 0"><b>Cara pakai</b><ol style="margin:6px 0;padding-left:20px"><li>Ketuk lingkaran saat kegiatan selesai.</li><li>Pasang pengingat di menu Pengingat.</li><li>Jaga rantainya. Boleh libur sekali seminggu.</li></ol><button class="kedua" id="tutupPanduan">Paham</button></div>`}
-  <div class="batang" aria-hidden="true"><i style="width:${total ? sel / total * 100 : 0}%"></i></div><p class="kecil">${sel} dari ${total} kegiatan selesai</p>
+  ${S.panduanTutup ? '' : `<div class="kartu" style="margin:10px 0"><b>Cara pakai</b><ol style="margin:6px 0;padding-left:20px"><li>Ketuk lingkaran saat kegiatan selesai.</li><li>Pasang pengingat di menu Pengingat.</li><li>Rantai aman kalau 80% kegiatan beres. Boleh libur sekali seminggu.</li></ol><button class="kedua" id="tutupPanduan">Paham</button></div>`}
+  <div class="batang" aria-hidden="true" style="position:relative"><i style="width:${total ? sel / total * 100 : 0}%"></i><b style="position:absolute;top:0;bottom:0;left:80%;width:3px;background:var(--ink);opacity:.35"></b></div><p class="kecil">${sel} dari ${total} kegiatan selesai. ${total ? (sel >= butuh(total) ? 'Rantai hari ini aman.' : `Rantai aman setelah ${butuh(total)} kegiatan.`) : ''}</p>
   <div class="daftar" style="margin-top:12px">${urut.map(p => `<div class="item ${done.has(p.i) ? 'selesai' : ''} ${lanjut && lanjut.i === p.i ? 'next' : ''}"><span class="jam">${jam(p.m)}</span><span class="nama">${lanjut && lanjut.i === p.i ? '<span class="lencana">Berikutnya</span><br>' : ''}${esc(p.nama)}${p.hemat ? `<br><span class="kecil">hemat ${rp(p.hemat)}</span>` : ''}</span><button class="cek" data-cek="${p.i}" aria-pressed="${done.has(p.i)}" aria-label="Tandai ${esc(p.nama)} selesai">${done.has(p.i) ? '✓' : ''}</button></div>`).join('')}</div>
   ${libur ? `<p class="kecil" style="margin-top:10px">${libur} kegiatan tidak dijadwalkan hari ini.</p>` : ''}
   ${capai ? `<div class="prestasi"><div><b style="font-size:22px">${rt} hari berturut-turut!</b><p>Jago bangga. Kartu prestasimu sudah siap.</p><button class="kedua" data-gbr="prestasi">Buat gambar untuk status WA</button></div><img class="gerak-normal" src="${J.senang}" alt="Jago Ayem senang"></div><div id="hasilGambar"></div>` : ''}
@@ -348,7 +351,7 @@ function layarRapor() {
   let hemat = 0; tujuh.forEach(d => { const v = S.riwayat[tgl(d)]; S.pilih.forEach(p => { if (p.hemat && jadwal(p, d) && selesaiPada(v, p)) hemat += p.hemat; }); });
   const stat = S.pilih.map(p => { const jd = tujuh.filter(d => jadwal(p, d)); const ok = jd.filter(d => selesaiPada(S.riwayat[tgl(d)], p)).length; return { nama: p.nama, ok, n: jd.length }; }).filter(x => x.n).sort((a, b) => b.ok / b.n - a.ok / a.n);
   const rt = rantai(); const tuju = MILESTONE.find(m => m > rt);
-  return `${band('b-hijau', 'Rapor minggu ini', `${ok} dari 7 hari semua kegiatan beres. Rantai sekarang ${rt} hari.`, rt ? 'senang' : 'mikir')}<p>Hari kuning memakai jatah libur sekali seminggu, jadi rantai tidak putus.</p>
+  return `${band('b-hijau', 'Rapor minggu ini', `${ok} dari 7 hari rantainya aman. Rantai sekarang ${rt} hari.`, rt ? 'senang' : 'mikir')}<p>Rantai aman kalau minimal 80% kegiatan hari itu beres. Hari kuning memakai jatah libur sekali seminggu, jadi rantai tidak putus.</p>
   <div class="minggu" style="margin:14px 0">${hari}</div>
   <div class="kartu"><b>Rantai sekarang: ${rt} hari</b>${tuju ? `<p class="kecil">${tuju - rt} hari lagi menuju kartu prestasi ${tuju} hari.</p>` : ''}</div>
   ${hemat ? `<div class="kartu" style="margin-top:12px"><b>${rp(hemat)} tidak jadi keluar dalam 7 hari.</b><p class="kecil">Di versi jadi, uang ini tercatat di Impian Dompet Ayem.</p></div>` : ''}
@@ -360,7 +363,7 @@ function svgJago(eks, lanjut, kecil) { return `<svg class="jg e-${eks}${kecil ? 
 function aksiHtml() {
   if (S.langkah === 'janji') return '<button class="utama" id="mulai">Mulai hari ini</button>';
   const n = S.pilih.length;
-  return `<button class="utama" id="${S.pernahSiap ? 'simpanKeg' : 'lanjut'}" ${n < 3 || n > 8 ? 'disabled' : ''}>${n < 3 ? `Pilih ${3 - n} lagi` : n > 8 ? 'Maksimal 8 kegiatan' : S.pernahSiap ? `Simpan ${n} kegiatan` : `Lanjut dengan ${n} kegiatan`}</button>`;
+  return `<button class="utama" id="${S.pernahSiap ? 'simpanKeg' : 'lanjut'}" ${n < 3 || n > BATAS ? 'disabled' : ''}>${n < 3 ? `Pilih ${3 - n} lagi` : n > BATAS ? `Maksimal ${BATAS} kegiatan` : S.pernahSiap ? `Simpan ${n} kegiatan` : `Lanjut dengan ${n} kegiatan`}</button>`;
 }
 function band(cls, judul, sub, eks) {
   return `<header class="band ${cls}"><div><h1>${esc(judul)}</h1><p>${esc(sub)}</p></div><div class="lingkar">${svgJago(eks, '', true)}</div></header>`;
@@ -375,7 +378,7 @@ function gambar() {
   else if (!S.siap) html = layarJanji(true);
   else html = { hari: layarHari, ingat: layarPengingat, janji: () => layarJanji(false), rapor: layarRapor }[S.tab]();
   const aksiBawah = S.buka && !S.siap ? `<p style="margin-top:18px">${aksiHtml()}</p>` : '';
-  app.innerHTML = html + aksiBawah + '<p class="kecil" style="text-align:center;margin-top:24px">Rantai Ayem versi tes 12</p>';
+  app.innerHTML = html + aksiBawah + '<p class="kecil" style="text-align:center;margin-top:24px">Rantai Ayem versi tes 13</p>';
   nav.hidden = !S.buka; nav.className = S.siap ? '' : 'aksi';
   if (S.siap) nav.innerHTML = TAB.map(([k, l]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${l}</button>`).join('');
   else nav.innerHTML = aksiHtml();
