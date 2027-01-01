@@ -440,6 +440,8 @@ function tglPendek(s){ var d = Hitung.dariStr(s); return d.getDate() + ' ' + BUL
 function tglPanjang(s){ var d = Hitung.dariStr(s); return d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); }
 function idBaru(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
 function nominalInput(el){ var n = angka(el.value); el.value = n ? n.toLocaleString('id-ID') : ''; }
+/* Sama, tapi angka 0 boleh diisi. Dipakai di Cocokkan saldo. */
+function nominalNol(el){ el.value = /[0-9]/.test(el.value) ? angka(el.value).toLocaleString('id-ID') : ''; }
 function pil(teks, lama){ var p = $('pil'); p.innerHTML = teks; p.classList.add('on'); clearTimeout(pil.t); if (lama !== 0) pil.t = setTimeout(function(){ p.classList.remove('on'); }, lama || 1800); }
 function set(){ return S.data.pengaturan; }
 function anggota(){ return String(set().anggota||'').split(',').map(function(s){return s.trim();}).filter(Boolean); }
@@ -859,7 +861,7 @@ function hapusPindah(){ if (!confirm('Hapus catatan pindah dana ini?')) return; 
 /* Cocokkan saldo catatan dengan saldo nyata */
 function formCocok(){
   var html = '<div class="kecil" style="margin-bottom:8px">Ketik saldo yang terlihat di dompet, m-banking, dan aplikasi e-wallet.</div><div class="kartu" style="padding:6px 14px">';
-  html += sumberSemua().map(function(x){ return '<div class="cocok"><div class="t"><b>'+esc(x.Nama)+'</b><span class="kecil">catatan '+rp(saldoSumber(x))+'</span></div><input class="i" inputmode="numeric" placeholder="0" data-cocok="'+x.ID+'" oninput="nominalInput(this);hitungCocok()"></div><div class="selisih" id="sel_'+x.ID+'"></div>'; }).join('');
+  html += sumberSemua().map(function(x){ return '<div class="cocok"><div class="t"><b>'+esc(x.Nama)+'</b><span class="kecil">catatan '+rp(saldoSumber(x))+'</span></div><input class="i" inputmode="numeric" placeholder="0" data-cocok="'+x.ID+'" oninput="nominalNol(this);hitungCocok()"></div><div class="selisih" id="sel_'+x.ID+'"></div>'; }).join('');
   html += '</div><div id="cocokAksi"></div>';
   laci('Cocokkan saldo', html);
 }
@@ -1278,7 +1280,8 @@ function opsSumber(){
     var nama = x.ID === 'TUNAI' ? 'Tunai' : ((document.querySelector('[data-sbnama="'+x.ID+'"]')||{}).value || '').trim();
     if (!nama){ if (x._baru){ S.data.sumber = S.data.sumber.filter(function(s){ return s.ID !== x.ID; }); return; } nama = x.Nama || 'Sumber'; }
     var jenis = x.ID === 'TUNAI' ? 'Tunai' : (document.querySelector('[data-sbjenis="'+x.ID+'"]')||{}).value || x.Jenis;
-    var saldo = angka((document.querySelector('[data-sbsaldo="'+x.ID+'"]')||{}).value);
+    var isiSaldo = String((document.querySelector('[data-sbsaldo="'+x.ID+'"]')||{}).value || '');
+    var saldo = (/^\s*-/.test(isiSaldo) ? -1 : 1) * angka(isiSaldo); /* saldo awal bisa minus setelah saldo disamakan */
     var berubah = (x._bawaan && (saldo !== 0 || sumberSemua().length > 1)) || x._baru || nama !== x.Nama || jenis !== x.Jenis || saldo !== (+x.Saldo_Awal||0);
     if (berubah) ops.push({op:'simpan',tabel:'SUMBER',baris:{ID:x.ID, Nama:nama, Jenis:jenis, Saldo_Awal:saldo, Tgl_Awal:x.Tgl_Awal || hariIni(), Urut:i, Aktif:'Ya'}});
   });
