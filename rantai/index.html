@@ -31,7 +31,8 @@ input{font:inherit;font-size:18px;width:100%;min-height:52px;border:2px solid va
 .band h1{margin:0 0 4px;color:#fff}.band p{margin:0;opacity:.95}
 .b-oranye{background:#F28C28}.b-kuning{background:#E09B12}.b-merah{background:#D94A38}.b-hijau{background:#2E9E5B}.b-arang{background:#2B2B2B}
 .lingkar{width:92px;height:92px;border-radius:50%;background:#FFF3E3;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
-.lingkar img{width:100%}
+.lingkar .jg.kecil{width:100%;margin:0}
+.lingkar{align-items:center}
 .poster{grid-template-columns:130px minmax(0,1fr);padding-block:32px}.lingkar.besar{width:130px;height:130px}
 .hero{grid-template-columns:140px minmax(0,1fr);padding-top:14px}
 .hero .atas{margin-bottom:4px}
@@ -227,7 +228,7 @@ function rantai() {
 }
 
 function layarKunci(salah) {
-  return `<header class="band b-oranye poster"><div class="lingkar besar"><img class="jago gerak-normal" src="${J.normal}" alt="Jago Ayem"></div><div><div style="font-weight:600;opacity:.9">gagesugih</div><h1>Rantai Ayem</h1><p>Kegiatan harian rapi, hidup lebih ayem.</p></div></header>
+  return `<header class="band b-oranye poster"><div class="lingkar besar">${svgJago('normal', '', true)}</div><div><div style="font-weight:600;opacity:.9">gagesugih</div><h1>Rantai Ayem</h1><p>Kegiatan harian rapi, hidup lebih ayem.</p></div></header>
   <form id="fKode" class="kartu"><label for="kode"><b>Kode akses</b></label><p class="kecil">Pakai kode yang sama dengan Dompet Ayem.</p>
   <input id="kode" autocomplete="off" autocapitalize="characters" placeholder="Contoh: AYEM2027">
   ${salah ? '<p style="color:var(--merah)">Kodenya belum cocok. Coba cek lagi.</p>' : ''}
@@ -355,14 +356,14 @@ function layarRapor() {
   <div class="kartu">${stat.map(x => `<div class="baris-stat"><div>${esc(x.nama)}<div class="batang"><i style="width:${x.ok / x.n * 100}%"></i></div></div><b>${x.ok}/${x.n}</b></div>`).join('')}</div>`;
 }
 
-function svgJago(eks, lanjut) { return `<svg class="jg e-${eks}" id="jagoImg" data-eks="${eks}" data-lanjut="${lanjut}" viewBox="0 0 240 220" role="img" aria-label="Jago Ayem"><ellipse cx="120" cy="207" rx="56" ry="7" fill="#e3d3c0"/><g class="tubuh"><rect x="92" y="180" width="54" height="20" rx="10" fill="#2B2B2B"/><g class="ekor" fill="#3a3a3a"><circle cx="58" cy="106" r="12"/><circle cx="52" cy="124" r="11"/><circle cx="58" cy="141" r="10"/></g><g class="jengger" fill="#D94A38"><circle cx="112" cy="55" r="10"/><circle cx="126" cy="53" r="10"/></g><circle cx="118" cy="120" r="66" fill="#F28C28"/><ellipse cx="122" cy="156" rx="47" ry="28" fill="#F8AE63"/><g fill="none" stroke="#fff" stroke-width="4"><circle cx="100" cy="156" r="8"/><circle cx="122" cy="166" r="8"/><circle cx="144" cy="156" r="8"/></g><path d="M80 82 L103 70" stroke="#2B2B2B" stroke-width="8" stroke-linecap="round"/><path class="sayap" d="M66 126 C80 104 106 104 118 118 C104 136 82 138 66 126Z" fill="#DE7418"/><g class="x lengan" fill="#DE7418"><path d="M92 124 L194 114 L196 128 L94 136Z"/><circle cx="196" cy="121" r="8"/></g><g class="x dagu" fill="#DE7418"><path d="M90 132 L150 114 L154 126 L96 142Z"/><circle cx="152" cy="120" r="7"/></g><ellipse class="pipi" cx="146" cy="124" rx="8" ry="5" fill="#F7A29A"/><ellipse cx="177" cy="126" rx="5" ry="8" fill="#D94A38"/><path d="M174 94 L199 102 L174 108Z" fill="#FFC94A"/><path class="paruhBawah" d="M174 105 L193 108 L174 113Z" fill="#F2B233"/><g class="x m-biasa"><circle cx="152" cy="98" r="15" fill="#fff"/><g class="pupil"><circle cx="155" cy="98" r="6.5" fill="#2B2B2B"/><circle cx="157" cy="95.5" r="2" fill="#fff"/></g><rect class="kelopak" x="136" y="82" width="32" height="32" rx="16" fill="#F28C28"/></g><g class="x m-senang"><path d="M140 101 Q152 86 164 101" stroke="#2B2B2B" stroke-width="5" fill="none" stroke-linecap="round"/></g><g class="x m-kaget"><circle cx="152" cy="97" r="20" fill="#fff" stroke="#2B2B2B" stroke-width="3"/><circle cx="153" cy="97" r="5" fill="#2B2B2B"/><path d="M84 96 l8 8 l-6 6 l8 8" stroke="#8a4a12" stroke-width="3" fill="none"/></g><path class="x keringat" d="M184 68 q7 11 0 15 q-7 -4 0 -15z" fill="#6cc3ef"/><text class="x tanya" x="178" y="66" font-size="34" font-weight="700" fill="#2B2B2B" font-family="Poppins,sans-serif">?</text><g class="x kilau"><circle cx="46" cy="62" r="7" fill="#FFC94A"/><circle cx="198" cy="58" r="6" fill="#FFC94A"/><path d="M204 150 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z" fill="#F28C28"/></g></g></svg>`; }
+function svgJago(eks, lanjut, kecil) { return `<svg class="jg e-${eks}${kecil ? ' kecil' : ''}" ${kecil ? '' : 'id="jagoImg"'} data-eks="${eks}" data-lanjut="${lanjut}" viewBox="0 0 240 220" role="img" aria-label="Jago Ayem"><ellipse cx="120" cy="207" rx="56" ry="7" fill="#e3d3c0"/><g class="tubuh"><rect x="92" y="180" width="54" height="20" rx="10" fill="#2B2B2B"/><g class="ekor" fill="#3a3a3a"><circle cx="58" cy="106" r="12"/><circle cx="52" cy="124" r="11"/><circle cx="58" cy="141" r="10"/></g><g class="jengger" fill="#D94A38"><circle cx="112" cy="55" r="10"/><circle cx="126" cy="53" r="10"/></g><circle cx="118" cy="120" r="66" fill="#F28C28"/><ellipse cx="122" cy="156" rx="47" ry="28" fill="#F8AE63"/><g fill="none" stroke="#fff" stroke-width="4"><circle cx="100" cy="156" r="8"/><circle cx="122" cy="166" r="8"/><circle cx="144" cy="156" r="8"/></g><path d="M80 82 L103 70" stroke="#2B2B2B" stroke-width="8" stroke-linecap="round"/><path class="sayap" d="M66 126 C80 104 106 104 118 118 C104 136 82 138 66 126Z" fill="#DE7418"/><g class="x lengan" fill="#DE7418"><path d="M92 124 L194 114 L196 128 L94 136Z"/><circle cx="196" cy="121" r="8"/></g><g class="x dagu" fill="#DE7418"><path d="M90 132 L150 114 L154 126 L96 142Z"/><circle cx="152" cy="120" r="7"/></g><ellipse class="pipi" cx="146" cy="124" rx="8" ry="5" fill="#F7A29A"/><ellipse cx="177" cy="126" rx="5" ry="8" fill="#D94A38"/><path d="M174 94 L199 102 L174 108Z" fill="#FFC94A"/><path class="paruhBawah" d="M174 105 L193 108 L174 113Z" fill="#F2B233"/><g class="x m-biasa"><circle cx="152" cy="98" r="15" fill="#fff"/><g class="pupil"><circle cx="155" cy="98" r="6.5" fill="#2B2B2B"/><circle cx="157" cy="95.5" r="2" fill="#fff"/></g><rect class="kelopak" x="136" y="82" width="32" height="32" rx="16" fill="#F28C28"/></g><g class="x m-senang"><path d="M140 101 Q152 86 164 101" stroke="#2B2B2B" stroke-width="5" fill="none" stroke-linecap="round"/></g><g class="x m-kaget"><circle cx="152" cy="97" r="20" fill="#fff" stroke="#2B2B2B" stroke-width="3"/><circle cx="153" cy="97" r="5" fill="#2B2B2B"/><path d="M84 96 l8 8 l-6 6 l8 8" stroke="#8a4a12" stroke-width="3" fill="none"/></g><path class="x keringat" d="M184 68 q7 11 0 15 q-7 -4 0 -15z" fill="#6cc3ef"/><text class="x tanya" x="178" y="66" font-size="34" font-weight="700" fill="#2B2B2B" font-family="Poppins,sans-serif">?</text><g class="x kilau"><circle cx="46" cy="62" r="7" fill="#FFC94A"/><circle cx="198" cy="58" r="6" fill="#FFC94A"/><path d="M204 150 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z" fill="#F28C28"/></g></g></svg>`; }
 function aksiHtml() {
   if (S.langkah === 'janji') return '<button class="utama" id="mulai">Mulai hari ini</button>';
   const n = S.pilih.length;
   return `<button class="utama" id="${S.pernahSiap ? 'simpanKeg' : 'lanjut'}" ${n < 3 || n > 8 ? 'disabled' : ''}>${n < 3 ? `Pilih ${3 - n} lagi` : n > 8 ? 'Maksimal 8 kegiatan' : S.pernahSiap ? `Simpan ${n} kegiatan` : `Lanjut dengan ${n} kegiatan`}</button>`;
 }
 function band(cls, judul, sub, eks) {
-  return `<header class="band ${cls}"><div><h1>${esc(judul)}</h1><p>${esc(sub)}</p></div><div class="lingkar"><img class="jago gerak-normal" src="${J[eks]}" alt="Jago Ayem"></div></header>`;
+  return `<header class="band ${cls}"><div><h1>${esc(judul)}</h1><p>${esc(sub)}</p></div><div class="lingkar">${svgJago(eks, '', true)}</div></header>`;
 }
 const TAB = [['hari', 'Hari ini'], ['ingat', 'Pengingat'], ['janji', 'Janji'], ['rapor', 'Rapor']];
 let salahKode = false;
@@ -374,7 +375,7 @@ function gambar() {
   else if (!S.siap) html = layarJanji(true);
   else html = { hari: layarHari, ingat: layarPengingat, janji: () => layarJanji(false), rapor: layarRapor }[S.tab]();
   const aksiBawah = S.buka && !S.siap ? `<p style="margin-top:18px">${aksiHtml()}</p>` : '';
-  app.innerHTML = html + aksiBawah + '<p class="kecil" style="text-align:center;margin-top:24px">Rantai Ayem versi tes 11</p>';
+  app.innerHTML = html + aksiBawah + '<p class="kecil" style="text-align:center;margin-top:24px">Rantai Ayem versi tes 12</p>';
   nav.hidden = !S.buka; nav.className = S.siap ? '' : 'aksi';
   if (S.siap) nav.innerHTML = TAB.map(([k, l]) => `<button data-tab="${k}" aria-current="${S.tab === k}">${l}</button>`).join('');
   else nav.innerHTML = aksiHtml();
